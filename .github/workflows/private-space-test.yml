@@ -1,0 +1,59 @@
+name: Private Space test APK
+
+on:
+  push:
+    branches: [test/private-space-551]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Install Android toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libarchive-tools
+          ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
+          cmake=$(sed -n 's/^CMAKE_VERSION=//p' scripts/fetch-sherpa.sh)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" "cmake;$cmake" "platforms;android-37.1" "build-tools;37.0.0"
+      - name: Build native libraries
+        run: |
+          scripts/fetch-proot.sh
+          scripts/fetch-ghostty-vt.sh
+          JAVA_HOME=$JAVA_HOME_17_X64 scripts/fetch-sherpa.sh
+      - name: Test and build APK
+        run: ./gradlew :owl:test :app:testFossDebugUnitTest :app:assembleFossDebug
+      - name: Verify the APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/foss/debug/app-foss-debug.apk dist/Omalauncher-Private-Space-551.apk
+          cd dist
+          apk=Omalauncher-Private-Space-551.apk
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep "package: name='dev.omalauncher.dvino.privatespace'"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump permissions "$apk" | grep ACCESS_HIDDEN_PROFILES
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
+          unzip -Z1 "$apk" | grep -Fx lib/arm64-v8a/libproot.so
+          sha256sum "$apk" > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Omalauncher-Private-Space-551
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-reports
+          path: '**/build/reports/tests/'
+          if-no-files-found: ignore
