@@ -1,0 +1,38 @@
+name: Publish Private Space test prerelease
+
+on:
+  push:
+    branches: [test/private-space-publish]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Fetch and verify the successful test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: dvino/omalauncher
+          BUILD_RUN: '50752823694'
+          BUILD_SHA: 24a8282a609343eccb668ffb608a6b90c7975383
+        run: |
+          gh run watch "$BUILD_RUN" --exit-status --interval 20
+          test "$(gh run view "$BUILD_RUN" --json headSha --jq .headSha)" = "$BUILD_SHA"
+          gh run download "$BUILD_RUN" --name Omalauncher-Private-Space-551 --dir dist
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Publish the APK for Obtainium
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: dvino/omalauncher
+          BUILD_SHA: 24a8282a609343eccb668ffb608a6b90c7975383
+          TAG: 2.1.0-private-space.1
+        run: |
+          gh release create "$TAG" dist/Omalauncher-Private-Space-551.apk dist/SHA256SUMS \
+            --target "$BUILD_SHA" --prerelease --latest=false \
+            --title "Omalauncher 2.1.0 Private Space #551 test 1" \
+            --notes "Unofficial arm64 test build with upstream PR #551. Separate Android package: dev.omalauncher.dvino.privatespace. It installs alongside the original. Use Settings > Backup to export in the original Omalauncher 2.1.0 and import in the test app. This is a one-off debug-signed APK; future builds are not guaranteed to update it in place."
