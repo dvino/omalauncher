@@ -23,11 +23,11 @@ android {
     ndkVersion = prootNdk
 
     defaultConfig {
-        applicationId = "dev.omalauncher"
+        applicationId = "dev.omalauncher.dvino.privatespace"
         minSdk = 29
         targetSdk = 37
         versionCode = 60
-        versionName = "2.1.0"
+        versionName = "2.1.0-private-space.1"
         ndk { abiFilters += "arm64-v8a" }
     }
 
