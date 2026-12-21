@@ -1,0 +1,86 @@
+name: Private Space optimized test APK
+
+on:
+  push:
+    branches: [test/private-space-release-551]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Install Android toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libarchive-tools
+          ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
+          cmake=$(sed -n 's/^CMAKE_VERSION=//p' scripts/fetch-sherpa.sh)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" "cmake;$cmake" "platforms;android-37.1" "build-tools;37.0.0"
+      - name: Build native libraries
+        run: |
+          scripts/fetch-proot.sh
+          scripts/fetch-ghostty-vt.sh
+          JAVA_HOME=$JAVA_HOME_17_X64 scripts/fetch-sherpa.sh
+      - name: Test and build APK
+        run: ./gradlew :owl:test :app:testFossDebugUnitTest :app:assembleFossRelease
+      - name: Verify the APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/foss/release/app-foss-release.apk dist/Omalauncher-Private-Space-551-Release.apk
+          cd dist
+          apk=Omalauncher-Private-Space-551-Release.apk
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep "package: name='dev.omalauncher.dvino.privatespace.release'"
+          if "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep -q '^application-debuggable'; then
+            echo 'Unexpected debuggable APK' >&2
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump permissions "$apk" | grep ACCESS_HIDDEN_PROFILES
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
+          unzip -Z1 "$apk" | grep -Fx lib/arm64-v8a/libproot.so
+          sha256sum "$apk" > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Omalauncher-Private-Space-551-Release
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-reports
+          path: '**/build/reports/tests/'
+          if-no-files-found: ignore
+
+  publish:
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Omalauncher-Private-Space-551-Release
+          path: dist
+      - name: Publish the verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: dvino/omalauncher
+          BUILD_SHA: ${{ github.sha }}
+          TAG: 2.1.0-private-space.2
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          gh release create "$TAG" dist/Omalauncher-Private-Space-551-Release.apk dist/SHA256SUMS \
+            --target "$BUILD_SHA" --prerelease --latest=false \
+            --title "Omalauncher 2.1.0 Private Space #551 optimized test 2" \
+            --notes "Optimized, non-debuggable arm64 test build of the same upstream code and PR #551 as test 1. This build installs alongside the original launcher and the previous debug test under the name Omalauncher PS Release. Export settings from the original Omalauncher 2.1.0 and import them in the test build. It uses a one-off signing key."
