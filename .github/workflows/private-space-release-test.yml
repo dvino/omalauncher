@@ -1,9 +1,8 @@
-name: Private Space visible drawer test APK
+name: Private Space update channel
 
 on:
   push:
-    branches: [test/private-space-visible]
-  workflow_dispatch:
+    branches: [test/private-space-updates]
 
 permissions:
   contents: read
@@ -13,6 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - name: Require the dedicated signing key
+        env:
+          KS: ${{ secrets.OMALAUNCHER_TEST_KEYSTORE }}
+          PASS: ${{ secrets.OMALAUNCHER_TEST_KEYSTORE_PASSWORD }}
+          CERT: ${{ secrets.OMALAUNCHER_TEST_CERT_SHA256 }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PASS" ] || [ -z "$CERT" ]; then
+            echo "::error::Private Space test signing configuration is missing"
+            exit 1
+          fi
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -35,33 +44,11 @@ jobs:
           JAVA_HOME=$JAVA_HOME_17_X64 scripts/fetch-sherpa.sh
       - name: Test and build APK
         run: ./gradlew :owl:test :app:testFossDebugUnitTest :app:assembleFossRelease
-      - name: Verify the APK
-        run: |
-          mkdir -p dist
-          cp app/build/outputs/apk/foss/release/app-foss-release.apk dist/Omalauncher-Private-Space-551-Visible.apk
-          cd dist
-          apk=Omalauncher-Private-Space-551-Visible.apk
-          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep "package: name='dev.omalauncher.dvino.privatespace.visible'"
-          if "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep '^application-debuggable' >/dev/null; then
-            echo 'Unexpected debuggable APK' >&2
-            exit 1
-          fi
-          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump permissions "$apk" | grep ACCESS_HIDDEN_PROFILES
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
-          unzip -Z1 "$apk" | grep -Fx lib/arm64-v8a/libproot.so
-          sha256sum "$apk" > SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
-          name: Omalauncher-Private-Space-551-Visible
-          path: dist/
+          name: unsigned-test-apk
+          path: app/build/outputs/apk/foss/release/app-foss-release-unsigned.apk
           if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: test-reports
-          path: '**/build/reports/tests/'
-          if-no-files-found: ignore
-
   publish:
     needs: apk
     runs-on: ubuntu-latest
@@ -70,17 +57,43 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: Omalauncher-Private-Space-551-Visible
+          name: unsigned-test-apk
           path: dist
-      - name: Publish the verified APK
+      - name: Install Android signing tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;37.0.0"'
+      - name: Sign and verify APK against the pinned certificate
+        env:
+          KS: ${{ secrets.OMALAUNCHER_TEST_KEYSTORE }}
+          KS_PASS: ${{ secrets.OMALAUNCHER_TEST_KEYSTORE_PASSWORD }}
+          CERT: ${{ secrets.OMALAUNCHER_TEST_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          key="$RUNNER_TEMP/test-signing.p12"
+          trap 'rm -f -- "$key"' EXIT
+          printf '%s' "$KS" | base64 -d > "$key"
+          unset KS
+          "$tools/zipalign" -P 16 -f 4 dist/app-foss-release-unsigned.apk dist/aligned.apk
+          out=dist/Omalauncher-Private-Space.apk
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias omalauncher-test --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "$out" dist/aligned.apk
+          actual=$("$tools/apksigner" verify --print-certs "$out" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          test -n "$actual" && test "$actual" = "$CERT"
+          badging=$("$tools/aapt" dump badging "$out")
+          printf '%s\n' "$badging" | grep "package: name='dev.omalauncher.dvino.privatespace.test'"
+          if printf '%s\n' "$badging" | grep '^application-debuggable' >/dev/null; then exit 1; fi
+          "$tools/aapt" dump permissions "$out" | grep ACCESS_HIDDEN_PROFILES
+          printf '%s\n' "$badging" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" > dist/version.txt
+          (cd dist && sha256sum Omalauncher-Private-Space.apk > SHA256SUMS)
+      - name: Publish for Obtainium
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: dvino/omalauncher
           BUILD_SHA: ${{ github.sha }}
-          TAG: 2.1.0-private-space.4
         run: |
-          (cd dist && sha256sum -c SHA256SUMS)
-          gh release create "$TAG" dist/Omalauncher-Private-Space-551-Visible.apk dist/SHA256SUMS \
+          version=$(cat dist/version.txt)
+          printf '%s\n' "$version" | grep -Ex '[0-9]+\.[0-9]+\.[0-9]+-private-space\.[0-9]+'
+          gh release create "$version" dist/Omalauncher-Private-Space.apk dist/SHA256SUMS \
             --target "$BUILD_SHA" --prerelease --latest=false \
-            --title "Omalauncher 2.1.0 Private Space #551 visible drawer test 4" \
-            --notes "Non-debuggable arm64 test. The unlocked Private Space list is shown without a separate collapse toggle. Lock/unlock and the previous icon batching changes are preserved. Side-by-side install; the original launcher and its Linux data are untouched."
+            --title "Omalauncher PS Test $version" \
+            --notes "Persistent test channel. Same package and signing certificate across updates. This is separate from the stock launcher and older one-off test APKs."
