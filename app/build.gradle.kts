@@ -23,11 +23,11 @@ android {
     ndkVersion = prootNdk
 
     defaultConfig {
-        applicationId = "dev.omalauncher.dvino.privatespace.visible"
+        applicationId = "dev.omalauncher.dvino.privatespace.test"
         minSdk = 29
         targetSdk = 37
-        versionCode = 63
-        versionName = "2.1.0-private-space.4"
+        versionCode = 1000 + (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0)
+        versionName = "2.1.0-private-space.5"
         ndk { abiFilters += "arm64-v8a" }
     }
 
@@ -83,7 +83,7 @@ android {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-sherpa.pro", "proguard-reproducible.pro")
-            signingConfig = signingConfigs.getByName(if (uploadKey != null) "release" else "debug")
+            signingConfig = null
         }
     }
 }
