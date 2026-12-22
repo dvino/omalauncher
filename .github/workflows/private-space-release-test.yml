@@ -1,8 +1,8 @@
-name: Private Space optimized test APK
+name: Private Space batched icon test APK
 
 on:
   push:
-    branches: [test/private-space-release-551]
+    branches: [test/private-space-icon-batching]
   workflow_dispatch:
 
 permissions:
@@ -38,11 +38,11 @@ jobs:
       - name: Verify the APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/foss/release/app-foss-release.apk dist/Omalauncher-Private-Space-551-Release.apk
+          cp app/build/outputs/apk/foss/release/app-foss-release.apk dist/Omalauncher-Private-Space-551-Batch.apk
           cd dist
-          apk=Omalauncher-Private-Space-551-Release.apk
-          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep "package: name='dev.omalauncher.dvino.privatespace.release'"
-          if "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep -q '^application-debuggable'; then
+          apk=Omalauncher-Private-Space-551-Batch.apk
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep "package: name='dev.omalauncher.dvino.privatespace.batched'"
+          if "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$apk" | grep '^application-debuggable' >/dev/null; then
             echo 'Unexpected debuggable APK' >&2
             exit 1
           fi
@@ -52,7 +52,7 @@ jobs:
           sha256sum "$apk" > SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
-          name: Omalauncher-Private-Space-551-Release
+          name: Omalauncher-Private-Space-551-Batch
           path: dist/
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
@@ -70,17 +70,17 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: Omalauncher-Private-Space-551-Release
+          name: Omalauncher-Private-Space-551-Batch
           path: dist
       - name: Publish the verified APK
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: dvino/omalauncher
           BUILD_SHA: ${{ github.sha }}
-          TAG: 2.1.0-private-space.2
+          TAG: 2.1.0-private-space.3
         run: |
           (cd dist && sha256sum -c SHA256SUMS)
-          gh release create "$TAG" dist/Omalauncher-Private-Space-551-Release.apk dist/SHA256SUMS \
+          gh release create "$TAG" dist/Omalauncher-Private-Space-551-Batch.apk dist/SHA256SUMS \
             --target "$BUILD_SHA" --prerelease --latest=false \
-            --title "Omalauncher 2.1.0 Private Space #551 optimized test 2" \
-            --notes "Optimized, non-debuggable arm64 test build of the same upstream code and PR #551 as test 1. This build installs alongside the original launcher and the previous debug test under the name Omalauncher PS Release. Export settings from the original Omalauncher 2.1.0 and import them in the test build. It uses a one-off signing key."
+            --title "Omalauncher 2.1.0 Private Space #551 batched icon test 3" \
+            --notes "Non-debuggable arm64 test with PR #551 and the upstream batched icon updates restored. Keeps the Private Space lock badge. This is a separate install (Omalauncher PS Batch); no changes to the original app or its Linux data. Phone performance not yet verified."
