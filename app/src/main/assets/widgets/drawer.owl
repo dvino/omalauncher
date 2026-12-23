@@ -189,7 +189,7 @@ panel "app drawer" {
     }
     nl {
       personal: "privé"; work: "werk"; apps: "apps"; linux: "linux"; shortcuts: "snelkoppelingen"; android: "android"
-      workApps: "werk-apps"; workPaused: "werk-apps onderbroken"; linuxApps: "linux-apps"; appStore: "winkel"
+      workApps: "werk-apps"; workPaused: "werk-apps onderbroken"; linuxApps: "linux-apps"; appStore: "winkel"; privateSpace: "privéruimte"; locked: "vergrendeld"; lock: "vergrendelen"; unlock: "ontgrendelen"
       pin: "toevoegen aan startscherm"; info: "app-info"; uninstall: "verwijderen"; remove: "weghalen"; edit: "bewerken"; voice: "bewerken met spraak"; share: "delen"
       settings: "instellingen"; turnOn: "aanzetten"; pause: "onderbreken"; installing: "installeren…"; installLinux: "linux installeren"
       open: "openen"; ask: "vragen"; askInstallLinux: "vraag een agent · installeer linux"; askInstallAgent: "vraag een agent · installeer er een"
