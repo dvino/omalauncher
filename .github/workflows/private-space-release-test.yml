@@ -1,30 +1,102 @@
 name: Private Space update channel
 
 on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
   push:
-    branches: [test/private-space-updates]
+    branches: [main, test/private-space-updates]
+    paths:
+      - '.github/workflows/private-space-release-test.yml'
+      - 'app/**'
+      - 'owl/**'
+      - 'scripts/**'
+      - 'gradle/**'
+      - 'patches/**'
 
 permissions:
   contents: read
 
+concurrency:
+  group: private-space-update-channel
+  cancel-in-progress: false
+
 jobs:
+  sync:
+    if: github.repository == 'dvino/omalauncher'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      build: ${{ steps.sync.outputs.build }}
+      sha: ${{ steps.sync.outputs.sha }}
+      upstream: ${{ steps.sync.outputs.upstream }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: test/private-space-updates
+          fetch-depth: 0
+      - name: Merge upstream main without discarding local fixes
+        id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags https://github.com/SimonSchubert/omalauncher.git refs/heads/main
+          upstream=$(git rev-parse FETCH_HEAD)
+          if ! git merge-base --is-ancestor "$upstream" HEAD; then
+            # Keep our fork's CI definitions separate from upstream's.
+            # Any real merge conflict stops publication for manual resolution.
+            if ! git merge --no-ff --no-commit "$upstream"; then
+              git diff --name-only --diff-filter=U
+              git merge --abort || true
+              echo "::error::Upstream has merge conflicts; no APK will be published."
+              exit 1
+            fi
+            git restore --source=HEAD --staged --worktree -- .github/workflows
+            git commit -m "Merge upstream main $upstream into Private Space channel"
+            git push origin HEAD:refs/heads/test/private-space-updates
+          fi
+          sha=$(git rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "upstream=$upstream" >> "$GITHUB_OUTPUT"
+          # Retry failed builds, but skip a source commit already published.
+          for tag in $(git tag --points-at "$sha" --list '*-private-space.*'); do
+            if gh release view "$tag" --json isDraft,assets --jq '(.isDraft == false) and any(.assets[]; .name == "Omalauncher-Private-Space.apk")' | grep -qx true; then
+              echo "build=false" >> "$GITHUB_OUTPUT"
+              echo "Already published $tag"
+              exit 0
+            fi
+          done
+          echo "build=true" >> "$GITHUB_OUTPUT"
   apk:
+    needs: sync
+    if: needs.sync.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Require the dedicated signing key
-        env:
-          KS: ${{ secrets.OMALAUNCHER_TEST_KEYSTORE }}
-          PASS: ${{ secrets.OMALAUNCHER_TEST_KEYSTORE_PASSWORD }}
-          CERT: ${{ secrets.OMALAUNCHER_TEST_CERT_SHA256 }}
-        run: |
-          if [ -z "$KS" ] || [ -z "$PASS" ] || [ -z "$CERT" ]; then
-            echo "::error::Private Space test signing configuration is missing"
-            exit 1
-          fi
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.sync.outputs.sha }}
           persist-credentials: false
+      - name: Assign monotonic test-channel version
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          p = Path('app/build.gradle.kts')
+          s = p.read_text()
+          assert s.count('applicationId = "dev.omalauncher.dvino.privatespace.test"') == 1
+          n = 100000 + int(os.environ['GITHUB_RUN_NUMBER'])
+          s, count = re.subn(r'(?m)^([ \t]*versionCode = )\d+$', lambda m: m[1]+str(n), s)
+          assert count == 1
+          s, count = re.subn(r'(?m)^([ \t]*versionName = ")(\d+\.\d+\.\d+)(")$', lambda m: m[1]+m[2]+f'-private-space.{n}'+m[3], s)
+          assert count == 1
+          p.write_text(s)
+          PY
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -50,7 +122,7 @@ jobs:
           path: app/build/outputs/apk/foss/release/app-foss-release-unsigned.apk
           if-no-files-found: error
   publish:
-    needs: apk
+    needs: [sync, apk]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -81,6 +153,8 @@ jobs:
           test -n "$actual" && test "$actual" = "$CERT"
           badging=$("$tools/aapt" dump badging "$out")
           printf '%s\n' "$badging" | grep "package: name='dev.omalauncher.dvino.privatespace.test'"
+          expected=$((100000 + GITHUB_RUN_NUMBER))
+          printf '%s\n' "$badging" | grep -F "versionCode='$expected'"
           if printf '%s\n' "$badging" | grep '^application-debuggable' >/dev/null; then exit 1; fi
           "$tools/aapt" dump permissions "$out" | grep ACCESS_HIDDEN_PROFILES
           printf '%s\n' "$badging" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" > dist/version.txt
@@ -89,11 +163,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: dvino/omalauncher
-          BUILD_SHA: ${{ github.sha }}
+          BUILD_SHA: ${{ needs.sync.outputs.sha }}
+          UPSTREAM_SHA: ${{ needs.sync.outputs.upstream }}
         run: |
           version=$(cat dist/version.txt)
           printf '%s\n' "$version" | grep -Ex '[0-9]+\.[0-9]+\.[0-9]+-private-space\.[0-9]+'
           gh release create "$version" dist/Omalauncher-Private-Space.apk dist/SHA256SUMS \
             --target "$BUILD_SHA" --prerelease --latest=false \
             --title "Omalauncher PS Test $version" \
-            --notes "Persistent test channel. Same package and signing certificate across updates. This is separate from the stock launcher and older one-off test APKs."
+            --notes "Upstream: $UPSTREAM_SHA. Fork source: $BUILD_SHA. OWL and Android unit tests passed. Persistent test channel; same package and signing certificate across updates."
