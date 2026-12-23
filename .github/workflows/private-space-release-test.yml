@@ -8,6 +8,8 @@ on:
     branches: [main, test/private-space-updates]
     paths:
       - '.github/workflows/private-space-release-test.yml'
+      # External watchdog updates only this marker if upstream polling is missed.
+      - '.github/omalauncher-upstream-watch.txt'
       - 'app/**'
       - 'owl/**'
       - 'scripts/**'
