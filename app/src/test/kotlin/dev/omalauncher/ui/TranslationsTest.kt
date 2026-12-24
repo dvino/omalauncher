@@ -1,18 +1,25 @@
 package dev.omalauncher.ui
 
+import dev.omalauncher.Sources
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
-class TranslationsTest {
-    private val res = File("src/main/res")
+@RunWith(Parameterized::class)
+class TranslationsTest(
+    @Suppress("unused") private val app: String,
+    private val res: List<File>,
+) {
     private val placeholder = Regex("""%(\d+\$)?[-#+ 0,(]*\d*(\.\d+)?[a-zA-Z]""")
     private val english = texts("values")
     private val languages =
-        res.listFiles { dir -> dir.name.startsWith("values-") && File(dir, "strings.xml").exists() }!!
+        Sources.file("res/values/strings.xml").parentFile.parentFile
+            .listFiles { dir -> dir.name.startsWith("values-") && File(dir, "strings.xml").exists() }!!
             .map { it.name.removePrefix("values-") }
             .sorted()
 
@@ -54,7 +61,7 @@ class TranslationsTest {
     private fun words(alternatives: String) = Regex("""(?<!\p{L})($alternatives)(?!\p{L})""", RegexOption.IGNORE_CASE)
 
     private fun texts(folder: String): Map<String, Map<String, String>> =
-        File(res, folder).listFiles { file -> file.name.matches(Regex("strings(_.*)?\\.xml")) }!!.flatMap { file ->
+        res.flatMap { File(it, folder).listFiles { file -> file.name.matches(Regex("strings(_.*)?\\.xml")) }!!.toList() }.flatMap { file ->
             val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
             root.children().filter { it.getAttribute("translatable") != "false" }.map { entry ->
                 val forms =
@@ -132,5 +139,11 @@ class TranslationsTest {
                 if (language == "de" && source.substringBefore(' ').none { it.isUpperCase() } && first.take(1).any { it.isUpperCase() } && !name) text else null
             },
         )
+    }
+
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0}")
+        fun apps() = listOf(arrayOf("omalauncher", Sources.folders("res")), arrayOf("omaracle", listOf(File("../agent/src/main/res"))))
     }
 }

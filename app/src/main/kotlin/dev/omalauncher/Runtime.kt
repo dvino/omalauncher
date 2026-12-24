@@ -1,5 +1,8 @@
 package dev.omalauncher
 
+import dev.omalauncher.linux.launcherBinds
+import dev.omalauncher.linux.LAUNCHER_COMMAND
+import dev.omalauncher.ui.WaylandKeys
 import androidx.annotation.MainThread
 import android.app.ActivityManager
 import android.content.ComponentCallbacks
@@ -19,6 +22,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import android.widget.Toast
+import dev.omalauncher.linux.LAUNCHER_PACKAGES
+import dev.omalauncher.linux.LauncherCommands
+import dev.omalauncher.linux.PhoneCommands
+import dev.omalauncher.voice.VoiceHost
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
@@ -77,7 +84,7 @@ import dev.omalauncher.graphics.decodeSvgIcon
 import dev.omalauncher.ui.storeSvg
 import dev.omalauncher.upgrade.Provisioner
 import dev.omalauncher.wayland.AndroidClipboard
-import dev.omalauncher.wayland.GuestImages
+import dev.omalauncher.linux.GuestImages
 import dev.omalauncher.wayland.OutputInfo
 import dev.omalauncher.wayland.WaylandServer
 import dev.omalauncher.wayland.XdgToplevel
@@ -121,12 +128,12 @@ import dev.omalauncher.theme.LauncherStyle
 
 class Runtime(
     private val context: Context,
-) {
-    val proot = Proot(context)
+) : VoiceHost {
+    val proot = Proot(context, launcherBinds(context))
     val wm = WindowManager()
     val server = WaylandServer(proot.waylandSocket.path, wm).also { wm.server = it }
     private val guestImages = GuestImages(context, File(proot.tmpDir, "clipboard"), proot::guestPath)
-    val keyboard = KeyboardBridge(wm, guestImages)
+    val keyboard = KeyboardBridge(WaylandKeys(wm), guestImages)
     val terminals = TerminalTiles(this)
     val style = StyleStore(context)
     val terminalFont = TerminalFont(proot, style)
@@ -147,8 +154,8 @@ class Runtime(
             onOpenTerminal = { scope.launch { openOmaterminal() } },
             onEdit = ::edit,
         )
-    val agents = AgentStore(proot, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
-    val pacman = Pacman(context, proot)
+    override val agents = AgentStore(proot, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
+    val pacman = Pacman(context, proot, LAUNCHER_PACKAGES)
     val widgets = WidgetEngine(context, proot, this)
     val missingApps = MissingApps(LinuxAppList(context.filesDir), pacman) { widgets.missing.values.flatten() }
 
@@ -167,7 +174,7 @@ class Runtime(
     val backup by lazy { Backup(context, proot, pacman) }
 
     /** `omalauncher` in the guest; `phone` is its old name. */
-    val screenApps by lazy { ScreenApps(context) }
+    override val screenApps by lazy { ScreenApps(context) }
 
     private val screenCommands by lazy {
         ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, screenApps, save = { path, png ->
@@ -177,17 +184,21 @@ class Runtime(
         })
     }
 
-    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { computerLink }, { deviceSync }, { screenCommands }, scope) }
+    private val phoneCommands by lazy { PhoneCommands(context, proot, location, calendar, phoneFolders) { screenCommands } }
+
+    private val launcherCommands by lazy { LauncherCommands(steps, { widgets.airpods }, { widgets.surroundings }, { computerLink }, { deviceSync }) }
+
+    private val phoneBridge by lazy { PhoneBridge(context, proot, phoneCommands.all + launcherCommands.all, LauncherCommands.UNLISTED, LAUNCHER_COMMAND, scope) }
 
     /** Computers linked through the Omarchy plugin, over SSH to the guest. */
     val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
 
     val deviceSync: DeviceSync by lazy { DeviceSync(context, proot, { computerLink.phoneId }, { computerLink.paused }, scope) }
 
-    val speaker = Speaker(context)
+    override val speaker = Speaker(context)
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker) }
-    val voice by voiceSession
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, LAUNCHER_VOICE) }
+    override val voice by voiceSession
 
     init {
         agents.release = { agent -> voiceSession.isInitialized() && voice.release(agent.bin) }
@@ -224,7 +235,7 @@ class Runtime(
                 widgets::guestManaged,
             ),
         )
-    val bootstrap = Bootstrap(context, proot, agents, pacman, provisioner)
+    override val bootstrap = Bootstrap(context, proot, agents, pacman, provisioner)
 
     private val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
@@ -774,7 +785,7 @@ class Runtime(
         if (shortcut.isStore) openAppStore()
     }
 
-    fun launch(app: LinuxApp) {
+    override fun launch(app: LinuxApp) {
         if (app.exec == FILES_COMMAND) return openFiles()
         if (app.exec == EDIT_COMMAND) return edit()
         if (app.exec == VOICE_COMMAND) return openVoice()
@@ -827,11 +838,30 @@ class Runtime(
         if (widgets.isApp(name)) InstantActivity.startInstantly(context, OwlAppActivity.intent(context, name))
     }
 
-    fun openVoice() {
+    override fun openVoice() {
         InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
     }
 
-    fun backToVoice() {
+    override val openableLinuxApps get() = linuxApps.apps
+
+    override val voiceInFront get() = VoiceActivity.front != null || AssistActivity.front != null
+
+    override fun voiceAside() = AssistActivity.aside() || VoiceActivity.front?.backInstantly() != null
+
+    override fun startForAssist(): Boolean {
+        if (!bootstrap.wanted || linuxStopped) {
+            openSettings(SettingsPage.Linux)
+            return false
+        }
+        start()
+        return true
+    }
+
+    override fun pickAgents() = openSettings(SettingsPage.Agents)
+
+    override fun logIn(agent: Agent) = terminal(agent.command, agent.name, agent)
+
+    override fun backToVoice() {
         InstantActivity.startInstantly(context, VoiceActivity.back(context))
     }
 

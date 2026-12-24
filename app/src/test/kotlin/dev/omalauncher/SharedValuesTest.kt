@@ -1,7 +1,7 @@
 package dev.omalauncher
 
-import dev.omalauncher.linux.CORE_PACKAGES
 import dev.omalauncher.linux.ComputerLink
+import dev.omalauncher.linux.LAUNCHER_PACKAGES
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.widgets.lang.MAX_SCENE_TRIANGLES
 import org.junit.Assert.assertEquals
@@ -47,9 +47,9 @@ class SharedValuesTest {
 
     @Test
     fun vtNumbersItsInfoAndResultsAsTheKotlin() {
-        val c = text("app/src/main/cpp/vt.c")
+        val c = text("core/src/main/cpp/vt.c")
         val kotlin =
-            Regex("""const val ((?:INFO|RESULT)_[A-Z_]+) = (\d+)""").findAll(text("app/src/main/kotlin/dev/omalauncher/terminal/Vt.kt"))
+            Regex("""const val ((?:INFO|RESULT)_[A-Z_]+) = (\d+)""").findAll(text("core/src/main/kotlin/dev/omalauncher/terminal/Vt.kt"))
                 .associate { it.groupValues[1] to it.groupValues[2].toInt() }
         for (prefix in listOf("INFO_", "RESULT_")) {
             val names = Regex("""enum \{\s*(${prefix}[^}]*)\}""").find(c)!!.groupValues[1].split(',').map { it.trim() }.filter { it.isNotEmpty() }
@@ -84,13 +84,12 @@ class SharedValuesTest {
 
     @Test
     fun changedPackagesGetANewStepId() {
-        val id = Regex(""""(packages-\d+)"""").find(text("app/src/main/kotlin/dev/omalauncher/linux/Bootstrap.kt"))!!.groupValues[1]
-        val hash = MessageDigest.getInstance("SHA-256").digest(CORE_PACKAGES.joinToString("\n").toByteArray()).joinToString("") { "%02x".format(it) }.take(16)
+        val hash = MessageDigest.getInstance("SHA-256").digest(LAUNCHER_PACKAGES.packages.toSet().joinToString("\n").toByteArray()).joinToString("") { "%02x".format(it) }.take(16)
         assertEquals(
-            "Bootstrap's PACKAGES changed. Existing installs only get them through a new step id: rename the packages " +
-                "step (\"packages-N\" in Bootstrap.steps) to the next number, then put the new id and this hash here.",
+            "LAUNCHER_PACKAGES changed. Existing installs only get them through a new step id: rename the packages " +
+                "step (its step, \"packages-N\") to the next number, then put the new id and this hash here.",
             PACKAGES_STEP,
-            id to hash,
+            LAUNCHER_PACKAGES.step to hash,
         )
     }
 

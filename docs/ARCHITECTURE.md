@@ -22,9 +22,25 @@ never touches it: `files/omarchy` is `~/.local/share/omarchy` and
 
 ## Source layout
 
-Paths are under `app/src/main/kotlin/dev/omalauncher/` unless they start with
-a module folder; the OWL language is under
-`owl/src/main/kotlin/dev/omalauncher/widgets/`.
+Paths are under `app/src/main/kotlin/dev/omalauncher/` or
+`core/src/main/kotlin/dev/omalauncher/` unless they start with a module folder;
+the OWL language is under `owl/src/main/kotlin/dev/omalauncher/widgets/`.
+
+`agent/` is Omaracle (`dev.omaracle`), the app with only the voice agent, without
+the launcher. `core/` is what both need: Linux without
+windows, the coding agents, Voice, the screen agent, the built-in terminal, and
+the UI, theme and storage code under them, with their strings, assets and C. It
+isn't a Gradle module: `app` and `agent` each compile the folder as their own
+source (`sourceSets` in their `build.gradle.kts`), so packages, `R`, `BuildConfig` and
+`internal` work as if it were in either. That's why `agent`'s namespace is
+`dev.omalauncher` too; its own code is in the package `dev.omaracle`. Code in `core/` uses nothing from
+`app/`; what differs between the apps comes in through `VoiceHost`,
+`HasVoiceHost`, `CorePackages`, `VoiceSetup` and `GuestCommand` (the command in
+Linux: `omalauncher` or `omaracle`, whose texts `ownWords` makes from the
+launcher's). A string in `agent/src/main/res` replaces the shared one of the same
+name. Its C is built by
+`core/src/main/cpp/shared.cmake`, which the app's `CMakeLists.txt` includes. Its
+tests are in `app/src/test`, where `Sources` finds a file in either folder.
 
 - the package root: the `Application`, `Runtime` (the one object that holds
   the launcher's services and wires them together), and the activities and
@@ -44,9 +60,9 @@ a module folder; the OWL language is under
   on (`HostNative`) and are skipped without a compiler
 - `app/src/main/cpp/pixels.c`: frost's blur and icon masks (`graphics/PixelsNative`), with the Kotlin
   kept as the fallback (`PixelsNativeTest`)
-- `app/src/main/cpp/procstat.c`: `ProcShim`'s count of CPU time, with the
+- `core/src/main/cpp/procstat.c`: `ProcShim`'s count of CPU time, with the
   Kotlin kept as the fallback (`ProcStatNativeTest`)
-- `app/src/main/cpp/pty.c` and `vt.c`: the built-in terminal's pseudo-terminal and its screen,
+- `core/src/main/cpp/pty.c` and `vt.c`: the built-in terminal's pseudo-terminal and its screen,
   libghostty-vt (`scripts/fetch-ghostty-vt.sh`); without that library `noterminal.c` stands in and
   there is no built-in terminal
 - `app/src/main/cpp/aap.c`: the classic L2CAP socket `android.airpods` talks AAP on
@@ -394,6 +410,22 @@ updater (see Updates), both builds run the same code:
 A flavor-specific class (`app/src/foss` and `app/src/play`) is only for code
 the other build can't ship, like Play's closed-source update library.
 
+## The phone's assistant
+
+Both apps can be Android's digital assistant app: `AssistActivity` (core)
+answers `ACTION_ASSIST`, which the power button or a swipe from a bottom corner
+sends, with the voice orb over the current app (`ui/voice/AssistScreen.kt`).
+
+- It's an activity, not a `VoiceInteractionService`: Android requires one of
+  those to bring a speech recognizer of its own.
+- `VoiceHost.startForAssist` starts what Voice needs, or opens the screen that
+  says what's missing.
+- An agent's screen command closes it first (`VoiceHost.voiceAside`).
+- Android grants its assistant READ_SMS, SEND_SMS and READ_CALL_LOG if the app
+  declares them, as the foss launcher does, and takes them back with the role.
+  `AssistantGrants` keeps them from widgets until the user turns them on in the
+  permissions screen, as Android shows no dialog for what it gave already.
+
 ## The screen agent
 
 `omalauncher screen` lets agents in Linux see the phone's screen and use it.
@@ -469,11 +501,11 @@ they cover, in `owl/src/test` or `app/src/test`.
   `version` in its `meta { }` and keep its `strings { }` sets in every app language.
 - **An `omalauncher` command** (the guest's way to the phone): the script
   `assets/omalauncher.sh` (its usage text and the argument check in its last
-  `case`), the answer in `linux/PhoneBridge.kt` (the `when (args[0])` and
-  `COMMANDS`, which `omalauncher version` lists), the paragraph about it in
-  the guest's AGENTS.md (`WidgetEngine.kt`) and the README.
+  `case`), the answer in `linux/PhoneCommands.kt`, or in
+  `linux/LauncherCommands.kt` when it needs widgets or linked devices (`all`
+  is what `omalauncher version` lists), the paragraph about it in the guest's AGENTS.md (`WidgetEngine.kt`) and the README.
   `OmalauncherScriptTest.commandsAgree` fails until the script, its usage and
-  `PhoneBridge` list the same commands. Errors go back as `usage:`,
+  those two files list the same commands. Errors go back as `usage:`,
   `denied:` or `error:` answers, which the script turns into exit codes 2, 3
   and 1; keep those meanings, since scripts depend on them. Commands never
   ask for permissions.
