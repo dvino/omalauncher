@@ -23,9 +23,9 @@ android {
     ndkVersion = shellValue(prootScript, "NDK_VERSION")
 
     defaultConfig {
-        applicationId = "dev.omalauncher.dvino.privatespace.test"
-        versionCode = 61
-        versionName = "2.2.0"
+        applicationId = "dev.omalauncher"
+        versionCode = 62
+        versionName = "2.3.0"
         minSdk = 29
         targetSdk = 37
         ndk { abiFilters += "arm64-v8a" }
@@ -88,6 +88,8 @@ android {
         getByName("release") { signingConfig = null }
     }
 }
+
+android.defaultConfig.applicationId = "dev.omalauncher.dvino.privatespace.test"
 
 composeCompiler { stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf")) }
 
