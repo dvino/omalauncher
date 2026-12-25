@@ -1,6 +1,7 @@
 rootProject.name = "Omalauncher"
 
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             mavenContent {
@@ -29,4 +30,3 @@ dependencyResolutionManagement {
 
 include(":app")
 include(":owl")
-include(":agent")

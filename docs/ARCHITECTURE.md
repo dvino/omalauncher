@@ -26,21 +26,25 @@ Paths are under `app/src/main/kotlin/dev/omalauncher/` or
 `core/src/main/kotlin/dev/omalauncher/` unless they start with a module folder;
 the OWL language is under `owl/src/main/kotlin/dev/omalauncher/widgets/`.
 
-`agent/` is Omaracle (`dev.omaracle`), the app with only the voice agent, without
-the launcher. `core/` is what both need: Linux without
+Omaracle (`dev.omaracle`) is the app with only the voice agent, without the launcher. It's in
+[omaracle-android](https://github.com/SimonSchubert/omaracle-android), which has this repository as a
+submodule at a pinned commit. `core/` is what both need: Linux without
 windows, the coding agents, Voice, the screen agent, the built-in terminal, and
 the UI, theme and storage code under them, with their strings, assets and C. It
-isn't a Gradle module: `app` and `agent` each compile the folder as their own
-source (`sourceSets` in their `build.gradle.kts`), so packages, `R`, `BuildConfig` and
-`internal` work as if it were in either. That's why `agent`'s namespace is
+isn't a Gradle module: both apps compile the folder as their own
+source, which the build plugin both apply sets up (`build-logic/`, `SharedAppPlugin.kt`, with their
+SDK versions, signing, shared dependencies and the checks of the fetched native libraries), so packages, `R`, `BuildConfig` and
+`internal` work as if it were in either. That's why Omaracle's namespace is
 `dev.omalauncher` too; its own code is in the package `dev.omaracle`. Code in `core/` uses nothing from
 `app/`; what differs between the apps comes in through `VoiceHost`,
 `HasVoiceHost`, `CorePackages`, `VoiceSetup` and `GuestCommand` (the command in
 Linux: `omalauncher` or `omaracle`, whose texts `ownWords` makes from the
-launcher's). A string in `agent/src/main/res` replaces the shared one of the same
+launcher's). A string in Omaracle's own `res` replaces the shared one of the same
 name. Its C is built by
-`core/src/main/cpp/shared.cmake`, which the app's `CMakeLists.txt` includes. Its
-tests are in `app/src/test`, where `Sources` finds a file in either folder.
+`core/src/main/cpp/shared.cmake`, which the app's `CMakeLists.txt` includes. The libraries the `scripts/fetch-*.sh`
+scripts build are in `core/` too, gitignored. Its
+tests are in `app/src/test`, where `Sources` finds a file in either folder; the checks both apps run on
+their own texts are in `core/src/test`.
 
 - the package root: the `Application`, `Runtime` (the one object that holds
   the launcher's services and wires them together), and the activities and
@@ -170,11 +174,11 @@ a device with a release build before changing one.
   comes from Skia's pool of textures. Each draw of a `path` op keeps its own
   `Path`, built again only when its points change, so one that stays put keeps
   its cached mask.
-- **The store's list** (`StoreList`, `ui/store/StoreScreen.kt`) takes what's
+- **The store's list** (`StoreList`, `ui/store/StoreList.kt`) takes what's
   installed and what has updates from `derivedStateOf`. Asking
   `installedVersion` for each entry while composing checks files on disk with
   every key typed in the search.
-- **The store's grid** (`StoreFilter`, `ui/store/StoreScreen.kt`) prefetches
+- **The store's grid** (`StoreFilter`, `ui/store/StoreList.kt`) prefetches
   with `LazyGridPrefetchStrategy()`, not Compose's default cache window. The
   cache window composes the cards around the visible ones again inside the
   measure pass after each change to the filter: after a scroll, typing in the
@@ -310,9 +314,8 @@ build flavor asks Google Play when settings opens (`LauncherUpdates.kt` in
 F-Droid) has a twin of that class without Play's closed-source library: it
 asks GitHub's releases API instead (at most hourly) and "update" opens the
 release page. Installs made by an F-Droid client never ask; F-Droid updates
-them. Omaracle asks the same way (`net/GitHubRelease.kt` in `core/`): both apps'
-releases are in this repository, told apart by their tags, `v2.3.0` and
-`omaracle-v1.0.0`, and each app reads only its own.
+them. Omaracle asks the same way (`net/GitHubRelease.kt` in `core/`), about
+the releases of its own repository.
 
 Pinned versions: `ThemeStore.OMARCHY_REF` (the Omarchy commit) with
 `ThemeStore.BACKGROUNDS_REF` (the omarchy-themes-backgrounds commit, where the
@@ -379,7 +382,7 @@ microphone itself, Silero VAD splits phrases and each is decoded whole, with
 the unfinished phrase decoded again for the live text. `ParakeetModel.kt`
 downloads its 670 MB (resumable, SHA-256 checked) into `noBackupFilesDir`.
 sherpa-onnx isn't on Maven: `scripts/fetch-sherpa.sh` builds its AAR from
-source into the gitignored `app/libs`, linked against onnxruntime's Android
+source into the gitignored `core/libs`, linked against onnxruntime's Android
 release. The model loads on a tap with the microphone
 already open, and stays loaded while Voice is in sight.
 
@@ -507,7 +510,7 @@ they cover, in `owl/src/test` or `app/src/test`.
   `assets/omalauncher.sh` (its usage text and the argument check in its last
   `case`), the answer in `linux/PhoneCommands.kt`, or in
   `linux/LauncherCommands.kt` when it needs widgets or linked devices (`all`
-  is what `omalauncher version` lists), the paragraph about it in the guest's AGENTS.md (`WidgetEngine.kt`) and the README.
+  is what `omalauncher version` lists), the paragraph about it in the guest's AGENTS.md (`widgets/AgentGuide.kt`) and the README.
   `OmalauncherScriptTest.commandsAgree` fails until the script, its usage and
   those two files list the same commands. Errors go back as `usage:`,
   `denied:` or `error:` answers, which the script turns into exit codes 2, 3

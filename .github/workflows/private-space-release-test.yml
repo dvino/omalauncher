@@ -2,12 +2,14 @@ name: Private Space update channel
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
   push:
     branches: [main, test/private-space-updates]
     paths:
       - '.github/workflows/private-space-release-test.yml'
+      # External watchdog updates only this marker if upstream polling is missed.
+      - '.github/omalauncher-upstream-watch.txt'
       - 'app/**'
       - 'owl/**'
       - 'scripts/**'
@@ -108,7 +110,7 @@ jobs:
           sudo apt-get install -yq libarchive-tools
           ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
           cmake=$(sed -n 's/^CMAKE_VERSION=//p' scripts/fetch-sherpa.sh)
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" "cmake;$cmake" "platforms;android-37.1" "build-tools;37.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" "cmake;$cmake" "platforms;android-37.2" "build-tools;37.0.0"
       - name: Build native libraries
         run: |
           scripts/fetch-proot.sh
