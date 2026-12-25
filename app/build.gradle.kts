@@ -33,7 +33,6 @@ android {
     buildTypes {
         // en-XA and ar-XB: text that stays plain English or left-to-right there isn't in res/ yet.
         debug { isPseudoLocalesEnabled = true }
-        // The channel signs its unsigned artifact separately with the pinned test certificate.
         getByName("release") { signingConfig = null }
     }
 }
