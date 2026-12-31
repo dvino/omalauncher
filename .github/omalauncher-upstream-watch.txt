@@ -1,2 +1,2 @@
-upstream=191e1dde9f913fef11ec0444c1f472a443fe3cfd
+upstream=05b5743a22190862c9a8b5722936e8e284f3f98a
 # Watchdog trigger only. The build always fetches and verifies upstream main independently.
