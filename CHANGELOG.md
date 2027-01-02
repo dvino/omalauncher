@@ -4,6 +4,23 @@ The most important changes in each release. The Play Store notes for a release
 are in `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`.
 Dates are when the build was uploaded to Play.
 
+## 2.6.0 (versionCode 65) – 2027-01-02
+
+- Voice can listen with TinyASR, speech recognition on the phone in a 70 to 90 MB download per language (English,
+  German, Spanish, French, Italian, Portuguese, Japanese, Korean, Thai and Chinese). It hears short commands more
+  reliably than Parakeet.
+- Voice's settings are a screen of their own, where recognizers and voices are picked, downloaded and deleted.
+- The store shows its pictures in your own theme's colors.
+- Agents and scripts in Linux can switch Do Not Disturb, the torch and the volumes, control what's playing, and read the
+  next alarm, calls and contacts you allowed. In the GitHub and F-Droid builds they can also read texts, and send one or
+  start a call after you said yes on a card.
+- Author pages in the store list the author's community themes too.
+- Holding an empty spot of the recent-apps strip opens the home menu.
+- The patched Mesa for OpenGL apps is downloaded when GPU acceleration is turned on, which makes the app 4 MB smaller.
+- Fix: typing in a terminal on home stopped when a hardware keyboard was connected or taken away, and Google Calendar's
+  icon always said 31 (#615). A style.toml setting under a [section] it doesn't belong to gets a message that says where
+  it goes.
+
 ## 2.5.0 (versionCode 64) – 2026-12-31
 
 - The store shows every entry's source code before you install it. Tapping an author lists everything they made, and
