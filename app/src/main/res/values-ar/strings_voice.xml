@@ -100,7 +100,6 @@
     <string name="voice_retrying">جارٍ إعادة المحاولة: ⁨%1$s⁩</string>
     <!-- The voice settings: the chip in the top row and the dialog it opens. -->
     <string name="voice_voice">الصوت</string>
-    <string name="voice_language">اللغة</string>
     <!-- The language picked in the launcher, which Voice uses unless another is picked; %1$s is its name. -->
     <string name="voice_language_launcher">الافتراضية (⁨%1$s⁩)</string>
     <string name="voice_default">الافتراضي</string>
@@ -115,18 +114,14 @@
     <string name="voice_recognition">التعرف على الكلام</string>
     <!-- Which recognizer listens: the phone's own (usually Google's), as opposed to Parakeet. -->
     <string name="voice_recognition_phone">المدمج في الهاتف</string>
-    <string name="voice_recognition_tinyasr">⁨TinyASR⁩، على هذا الهاتف</string>
-    <string name="voice_tinyasr_about">يتعرف TinyASR على الكلام على هذا الهاتف نفسه: بلا إنترنت، وبلا صفير، وباستهلاك قليل للذاكرة. حجم التنزيل ⁨%1$s⁩ للغة واحدة.</string>
-    <string name="voice_tinyasr_delete">حذف TinyASR · ⁨%1$s⁩</string>
-    <string name="voice_recognition_parakeet">⁨Parakeet⁩، على هذا الهاتف</string>
-    <string name="voice_parakeet_about">يتعرف Parakeet على الكلام على هذا الهاتف نفسه: بلا إنترنت، وبلا صفير، وفي 25 لغة أوروبية. حجم التنزيل ⁨%1$s⁩.</string>
+    <string name="voice_tinyasr_short">بلا إنترنت، وبلا صفير، وباستهلاك قليل للذاكرة</string>
+    <string name="voice_parakeet_short">بلا إنترنت، وبلا صفير، وفي 25 لغة أوروبية</string>
     <string name="voice_parakeet_download">تنزيل</string>
     <string name="voice_parakeet_mobile_data">أنت تستخدم بيانات الجوال</string>
     <!-- Download progress: %1$s and %2$s are sizes, like 312 MB of 670 MB. -->
     <string name="voice_parakeet_progress">⁨%1$s⁩ من ⁨%2$s⁩</string>
     <string name="voice_parakeet_checking">جارٍ فحص التنزيل…</string>
     <string name="voice_parakeet_cancel">إلغاء</string>
-    <string name="voice_parakeet_delete">حذف Parakeet · ⁨%1$s⁩</string>
     <string name="voice_parakeet_failed">توقف التنزيل: ⁨%1$s⁩</string>
     <string name="voice_parakeet_space">المساحة لا تكفي: يلزم ⁨%1$s⁩ إضافية</string>
     <string name="voice_parakeet_damaged">التنزيل تالف؛ أعد المحاولة</string>
@@ -135,9 +130,7 @@
     <!-- Reading aloud in the voice settings: the phone's text-to-speech, or Supertonic, downloaded on request. -->
     <string name="voice_reading">القراءة الصوتية</string>
     <string name="voice_reading_phone">تحويل النص إلى كلام في الهاتف</string>
-    <string name="voice_reading_supertonic">⁨Supertonic⁩، على هذا الهاتف</string>
-    <string name="voice_supertonic_about">يقرأ Supertonic الردود بصوت مسموع على هذا الهاتف نفسه: بلا إنترنت، وبأصوات طبيعية، وفي 31 لغة. حجم التنزيل ⁨%1$s⁩.</string>
-    <string name="voice_supertonic_delete">حذف Supertonic · ⁨%1$s⁩</string>
+    <string name="voice_supertonic_short">بلا إنترنت، وبأصوات طبيعية، وفي 31 لغة</string>
     <!-- %1$s is a language name, like Chinese. -->
     <string name="voice_supertonic_language">لا يعرف Supertonic اللغة ⁨%1$s⁩: تقرأ خدمة تحويل النص إلى كلام في الهاتف بدلا منه.</string>
     <!-- Supertonic's voices, numbered: female 1 to 5, male 1 to 5. -->
@@ -175,16 +168,17 @@
     <string name="screen_ask_no">لا</string>
     <string name="screen_ask_allow">سماح</string>
     <string name="screen_ask_always">دائما</string>
+    <string name="voice_everywhere">في كل مكان</string>
     <string name="voice_home_bubble">زر عائم على الشاشة الرئيسية</string>
     <string name="voice_screen">الشاشة</string>
     <string name="voice_screen_on">يستطيع الوكيل رؤية الشاشة واستخدامها</string>
     <string name="voice_screen_off">لا يستطيع الوكيل رؤية الشاشة</string>
-    <string name="voice_screen_why">لا يسمح android للوكيل برؤية الشاشة إلا عبر خدمة تسهيل الاستخدام. فعّل خدمة omalauncher في القائمة التي تُفتح: عندها يقرأ الوكيل الشاشة، وينقر ويكتب فقط في التطبيقات التي تسمح بها. الخدمة نفسها تقفل الشاشة عند النقر المزدوج</string>
+    <string name="voice_screen_why">لا يسمح android للوكيل برؤية الشاشة إلا عبر خدمة تسهيل الاستخدام. فعّل خدمة omalauncher في القائمة التي تُفتح: عندها يقرأ الوكيل الشاشة، وينقر ويكتب فقط في التطبيقات التي تسمح بها</string>
     <string name="voice_message_waits">ستصل رسالتك إلى ⁨%1$s⁩ عند الانتهاء من هذه المهمة</string>
     <string name="voice_assistant">مساعد الهاتف</string>
     <string name="voice_assistant_on">اضغط مطولا على زر التشغيل أو اسحب من زاوية سفلية للتحدث من أي تطبيق</string>
     <string name="voice_assistant_off">اختر ⁨%1$s⁩ تطبيقا للمساعد الرقمي، ثم اضغط مطولا على زر التشغيل أو اسحب من زاوية سفلية للتحدث من أي تطبيق</string>
-    <string name="voice_assistant_texts">يمنح android المساعد أيضا الوصول إلى رسائلك وسجل المكالمات. لكن لا تستطيع الأدوات استخدامها حتى تسمح بذلك</string>
+    <string name="voice_assistant_texts">يمنح android المساعد أيضا الوصول إلى رسائلك وسجل المكالمات</string>
     <string name="voice_no_tts">لا توجد خدمة لتحويل النص إلى كلام في هذا الهاتف: لا تُقرأ الردود بصوت مسموع</string>
     <string name="voice_cant_read_aloud">تعذرت قراءة الرد بصوت مسموع؛ هل يوجد صوت مثبت للغته؟</string>
 </resources>

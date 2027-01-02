@@ -4,6 +4,17 @@ import android.Manifest
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.Alignment
+import android.speech.tts.Voice
+import dev.omalauncher.ui.ActionsRow
+import dev.omalauncher.voice.Speaker
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -29,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -47,7 +56,8 @@ import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.BelowAnchorStart
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.ChoicePopup
-import dev.omalauncher.ui.DialogFrame
+import dev.omalauncher.ui.BackTitle
+import dev.omalauncher.ui.card
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.ScreenAccessRow
 import dev.omalauncher.ui.TextSize
@@ -89,7 +99,7 @@ internal fun VoiceSettings(
                 .distinct()
                 .sortedBy { AppLanguage.name(it).lowercase(launcher) }
         }
-    val voices by key(shown) { produceState(emptyList<android.speech.tts.Voice>(), ready, returns) { value = speaker.voices(shown) } }
+    val voices by key(shown) { produceState(emptyList<Voice>(), ready, returns) { value = speaker.voices(shown) } }
     val locale = speaker.locale
     val reads by key(locale) { produceState(true, ready, returns, supertonicOn) { value = speaker.reads(locale) } }
 
@@ -109,31 +119,38 @@ internal fun VoiceSettings(
         sample()
     }
 
-    DialogFrame(onDismiss) {
-        BasicText(stringResource(R.string.voice_voice), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
-
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val recognizers = recognizers(speaker.locale)
+    val readers = readers(shown)
+    BackHandler(onBack = onDismiss)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Palette.background)
+            .pointerInput(Unit) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(Modifier.widthIn(max = WIDTH).fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { BackTitle(stringResource(R.string.voice_voice), onDismiss) }
             var pickLanguage by remember { mutableStateOf(false) }
-            Setting(stringResource(R.string.voice_language)) {
-                Box {
-                    Pick(if (language == null) stringResource(R.string.voice_language_launcher, AppLanguage.name(launcher.language)) else AppLanguage.name(language)) { pickLanguage = true }
-                    if (pickLanguage) {
-                        ChoicePopup(
-                            options = listOf<String?>(null) + languages,
-                            selected = language,
-                            position = BelowAnchorStart,
-                            onDismiss = { pickLanguage = false },
-                            onPick = { use(language = it, voice = null) },
-                            label = { it?.let(AppLanguage::name) ?: resources.getString(R.string.voice_language_launcher, AppLanguage.name(launcher.language)) },
-                        )
-                    }
+            Box {
+                Pick(if (language == null) stringResource(R.string.voice_language_launcher, AppLanguage.name(launcher.language)) else AppLanguage.name(language)) { pickLanguage = true }
+                if (pickLanguage) {
+                    ChoicePopup(
+                        options = listOf<String?>(null) + languages,
+                        selected = language,
+                        position = BelowAnchorStart,
+                        onDismiss = { pickLanguage = false },
+                        onPick = { use(language = it, voice = null) },
+                        label = { it?.let(AppLanguage::name) ?: resources.getString(R.string.voice_language_launcher, AppLanguage.name(launcher.language)) },
+                    )
                 }
             }
+        }
 
-            Recognition(speaker.locale)
-
-            Setting(stringResource(R.string.voice_send_after)) {
-                Row {
+        Column(Modifier.widthIn(max = WIDTH).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Section(stringResource(R.string.voice_recognition)) {
+                EngineList(recognizers)
+                Setting(stringResource(R.string.voice_send_after)) {
                     for (ms in VoiceSession.SEND_AFTER) {
                         val label = if (ms == 0L) stringResource(R.string.voice_send_after_off) else stringResource(R.string.voice_seconds, (ms / 1000).toInt())
                         Chip(label, if (ms == session.sendAfter) Palette.accent else Palette.muted) { session.useSendAfter(ms) }
@@ -141,85 +158,55 @@ internal fun VoiceSettings(
                 }
             }
 
-            Setting(stringResource(R.string.voice_home_bubble)) {
-                Row {
-                    Chip(stringResource(R.string.style_on), if (session.homeBubble) Palette.accent else Palette.muted) { session.showHomeBubble(true) }
-                    Chip(stringResource(R.string.style_off), if (session.homeBubble) Palette.muted else Palette.accent) { session.showHomeBubble(false) }
+            Section(stringResource(R.string.voice_reading)) {
+                EngineList(readers)
+                if (bySupertonic) {
+                    SupertonicVoice(session.voice) { use(voice = it) }
+                } else if (voices.isNotEmpty()) {
+                    EngineVoice(speaker, voices, session.voice, session.language, launcher) { use(voice = it) }
                 }
-            }
-
-            Setting(stringResource(R.string.voice_assistant)) { AssistantRow() }
-
-            if (ScreenAgent.declared(context)) {
-                Setting(stringResource(R.string.voice_screen)) {
-                    ScreenAccessRow(stringResource(R.string.voice_screen_on), stringResource(R.string.voice_screen_off), stringResource(R.string.voice_screen_why))
-                }
-            }
-
-            Reading(shown)
-
-            if (bySupertonic) {
-                SupertonicVoice(session.voice) { use(voice = it) }
-            } else if (voices.isNotEmpty()) {
-                var pickVoice by remember { mutableStateOf(false) }
-                // The engine's names (de-de-x-deb-local) say nothing to most. A voice and its online twin
-                // (de-de-x-deb-network) share the number.
-                val labels =
-                    remember(voices) {
-                        val numbers = HashMap<String, Int>()
-                        val count = HashMap<String, Int>()
-                        voices.associate { v ->
-                            val region = v.locale.getDisplayCountry(launcher).ifEmpty { AppLanguage.name(v.locale.language) }
-                            val twin = region + "|" + v.name.substringAfter("-x-", v.name).substringBeforeLast('-')
-                            val n = numbers.getOrPut(twin) { (count[region] ?: 0).plus(1).also { count[region] = it } }
-                            v.name to (if (v.isNetworkConnectionRequired) "$region $n · ${resources.getString(R.string.voice_online)}" else "$region $n")
-                        }
-                    }
-                val current = voices.firstOrNull { it.name == session.voice }
-                // A stand-in like Google's "de-DE-language" is left out of the engine's list.
-                val chosen by produceState<String?>(null, voices, current, session.language) {
-                    value = if (current != null) null else speaker.current()?.let { v -> labels[v.name] ?: v.locale.getDisplayCountry(launcher).ifEmpty { null } }
-                }
-                val default = chosen?.let { stringResource(R.string.voice_default_named, it) } ?: stringResource(R.string.voice_default)
-                Setting(stringResource(R.string.voice_voice)) {
-                    Box {
-                        Pick(current?.let { labels[it.name] } ?: default) { pickVoice = true }
-                        if (pickVoice) {
-                            ChoicePopup(
-                                options = listOf<android.speech.tts.Voice?>(null) + voices,
-                                selected = current,
-                                position = BelowAnchorStart,
-                                onDismiss = { pickVoice = false },
-                                onPick = { use(voice = it?.name) },
-                                label = { v -> v?.let { labels[it.name] } ?: default },
-                                sublabel = { v -> v?.name.orEmpty() },
-                            )
-                        }
-                    }
-                }
-            }
-
-            Setting(stringResource(R.string.voice_speed)) {
-                Row {
+                Setting(stringResource(R.string.voice_speed)) {
                     for (r in RATES) {
                         Chip("${r.toString().removeSuffix(".0")}×", if (r == session.rate) Palette.accent else Palette.muted) { use(rate = r) }
                     }
                 }
+                if (!reads) Note(stringResource(R.string.voice_no_voice, AppLanguage.name(speaker.locale.language)), Palette.red)
+                if (!bySupertonic) {
+                    BracketAction(stringResource(R.string.voice_tts_settings), Palette.accent) {
+                        val settings = Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        runCatching { context.startActivity(settings) }.onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                }
             }
 
-            if (!reads) {
-                BasicText(stringResource(R.string.voice_no_voice, AppLanguage.name(speaker.locale.language)), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
-            }
-            BracketAction(stringResource(R.string.voice_tts_settings), Palette.accent) {
-                val settings = Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { context.startActivity(settings) }.onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            Section(stringResource(R.string.voice_everywhere)) {
+                Setting(stringResource(R.string.voice_home_bubble)) {
+                    Chip(stringResource(R.string.style_on), if (session.homeBubble) Palette.accent else Palette.muted) { session.showHomeBubble(true) }
+                    Chip(stringResource(R.string.style_off), if (session.homeBubble) Palette.muted else Palette.accent) { session.showHomeBubble(false) }
+                }
+                Assistant()
+                if (ScreenAgent.declared(context)) {
+                    Column {
+                        Label(stringResource(R.string.voice_screen))
+                        ScreenAccessRow(stringResource(R.string.voice_screen_on), stringResource(R.string.voice_screen_off), stringResource(R.string.voice_screen_why))
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun AssistantRow() {
+private fun Section(
+    name: String,
+    content: @Composable ColumnScope.() -> Unit,
+) = Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    BasicText(name, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Large))
+    content()
+}
+
+@Composable
+private fun Assistant() {
     val context = LocalContext.current
     var chosen by remember { mutableStateOf(AssistActivity.chosen(context)) }
     LifecycleResumeEffect(Unit) {
@@ -227,33 +214,48 @@ private fun AssistantRow() {
         onPauseOrDispose {}
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        BracketAction(stringResource(if (chosen) R.string.gestures_lock_settings else R.string.gestures_lock_allow), if (chosen) Palette.muted else Palette.accent) { AssistActivity.choose(context) }
+        Setting(stringResource(R.string.voice_assistant)) {
+            BracketAction(stringResource(if (chosen) R.string.gestures_lock_settings else R.string.gestures_lock_allow), if (chosen) Palette.muted else Palette.accent) { AssistActivity.choose(context) }
+        }
         if (chosen) Note(stringResource(R.string.voice_assistant_on), Palette.green) else Note(stringResource(R.string.voice_assistant_off, stringResource(R.string.app_name)), Palette.muted)
         if (context.declares(Manifest.permission.READ_SMS)) Note(stringResource(R.string.voice_assistant_texts), Palette.named("yellow") ?: Palette.accent)
     }
 }
 
+private class OwnModel(
+    val files: ModelFiles,
+    val name: String,
+    val size: String,
+    val about: String,
+    val unknownLanguage: String? = null,
+    val onPick: () -> Unit,
+)
+
+private class Engines(
+    val phone: String,
+    val models: List<OwnModel>,
+    val otherLanguages: List<OwnModel> = emptyList(),
+    val onPhone: () -> Unit,
+)
+
 @Composable
-private fun Recognition(locale: Locale) {
+private fun recognizers(locale: Locale): Engines {
     val context = LocalContext.current
     val tiny = TinyAsrModel.of(locale)
     val parakeetKnows = ParakeetModel.speaks(locale)
-    OnDevice(
-        name = stringResource(R.string.voice_recognition),
+    return Engines(
         phone = stringResource(R.string.voice_recognition_phone),
         models =
             listOfNotNull(
                 tiny?.let {
-                    val size = it.files.size(context, it.files.size)
-                    OwnModel(it.files, stringResource(it.title), stringResource(R.string.voice_tinyasr_about, size), stringResource(R.string.voice_tinyasr_delete, size)) { OwnSpeech.pick(context, it) }
+                    OwnModel(it.files, it.name, it.files.size(context, it.files.size), stringResource(R.string.voice_tinyasr_short)) { OwnSpeech.pick(context, it) }
                 },
                 ParakeetModel.let {
-                    val size = it.files.size(context, it.files.size)
                     OwnModel(
                         it.files,
-                        stringResource(it.title),
-                        stringResource(R.string.voice_parakeet_about, size),
-                        stringResource(R.string.voice_parakeet_delete, size),
+                        it.name,
+                        it.files.size(context, it.files.size),
+                        stringResource(R.string.voice_parakeet_short),
                         unknownLanguage = if (parakeetKnows) null else stringResource(R.string.voice_parakeet_language, AppLanguage.name(locale.language)),
                     ) { OwnSpeech.pick(context, it) }
                 },
@@ -261,28 +263,25 @@ private fun Recognition(locale: Locale) {
         otherLanguages =
             TinyAsrModel.all.filter { it != tiny }.map {
                 val language = Locale.forLanguageTag(it.language).let { l -> l.getDisplayName(l) }
-                val size = it.files.size(context, it.files.size)
-                OwnModel(it.files, stringResource(it.title), "", stringResource(R.string.voice_tinyasr_delete, "$language, $size")) {}
+                OwnModel(it.files, "${it.name} · $language", it.files.size(context, it.files.size), "") {}
             },
         onPhone = { OwnSpeech.pick(context, null) },
     )
 }
 
 @Composable
-private fun Reading(language: String) {
+private fun readers(language: String): Engines {
     val context = LocalContext.current
     val model = SupertonicModel
-    val size = model.files.size(context, model.files.size)
-    OnDevice(
-        name = stringResource(R.string.voice_reading),
+    return Engines(
         phone = stringResource(R.string.voice_reading_phone),
         models =
             listOf(
                 OwnModel(
                     model.files,
-                    stringResource(R.string.voice_reading_supertonic),
-                    stringResource(R.string.voice_supertonic_about, size),
-                    stringResource(R.string.voice_supertonic_delete, size),
+                    model.NAME,
+                    model.files.size(context, model.files.size),
+                    stringResource(R.string.voice_supertonic_short),
                     unknownLanguage = if (!model.speaks(AppLanguage.short(language))) stringResource(R.string.voice_supertonic_language, AppLanguage.name(language)) else null,
                 ) { model.files.setOn(context, true) },
             ),
@@ -290,78 +289,182 @@ private fun Reading(language: String) {
     )
 }
 
-private class OwnModel(
-    val files: ModelFiles,
-    val name: String,
-    val about: String,
-    val delete: String,
-    val unknownLanguage: String? = null,
-    val onPick: () -> Unit,
-)
+@Composable
+private fun ModelFiles.downloadedNow(): Boolean {
+    val context = LocalContext.current
+    return remember(this, changes) { downloaded(context) }
+}
 
 @Composable
-private fun OnDevice(
-    name: String,
-    phone: String,
-    models: List<OwnModel>,
-    otherLanguages: List<OwnModel> = emptyList(),
-    onPhone: () -> Unit,
-) {
+private fun Engines.current(): OwnModel? {
     val context = LocalContext.current
-    val (downloaded, missing) = models.partition { m -> remember(m.files, m.files.changes) { m.files.downloaded(context) } }
-    val offered = missing.filter { it.unknownLanguage == null || models.size == 1 }
-    val choices = downloaded.filter { it.unknownLanguage == null }
-    val kept = otherLanguages.filter { m -> remember(m.files, m.files.changes) { m.files.downloaded(context) } }
-    val current = choices.firstOrNull { it.files.on(context) }
-    Setting(name) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (choices.isEmpty()) {
-                BasicText(phone, Modifier.padding(vertical = 6.dp), style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Item))
-            } else {
-                var picking by remember { mutableStateOf(false) }
-                Box {
-                    Pick(current?.name ?: phone) { picking = true }
-                    if (picking) {
-                        ChoicePopup(
-                            options = choices + null,
-                            selected = current,
-                            position = BelowAnchorStart,
-                            onDismiss = { picking = false },
-                            onPick = { it?.onPick?.invoke() ?: onPhone() },
-                            label = { it?.name ?: phone },
-                        )
-                    }
-                }
+    return models.firstOrNull { it.unknownLanguage == null && it.files.downloadedNow() && it.files.on(context) }
+}
+
+@Composable
+private fun EngineList(engines: Engines) {
+    val context = LocalContext.current
+    val current = engines.current()
+    val offered = engines.models.filter { !it.files.downloadedNow() && (it.unknownLanguage == null || engines.models.size == 1) }
+    Column {
+        EngineRow(engines.phone, picked = current == null, onPick = engines.onPhone.takeIf { current != null })
+        for (model in engines.models) {
+            key(model.files) {
+                if (model.files.downloadedNow()) Downloaded(model, picked = model == current) else if (model in offered) Download(model)
             }
-            for (model in downloaded) if (model.files.on(context)) model.unknownLanguage?.let { Note(it, Palette.muted) }
-            for (model in downloaded + kept) BracketAction(model.delete, Palette.muted) { model.files.delete(context) }
-            for (model in offered) key(model.files) { Download(model) }
-            if (offered.any { !it.files.downloading }) {
-                val metered = remember { context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true }
-                if (metered) Note(stringResource(R.string.voice_parakeet_mobile_data), Palette.named("yellow") ?: Palette.accent)
+        }
+        for (model in engines.otherLanguages) key(model.files) { if (model.files.downloadedNow()) Downloaded(model, picked = null) }
+        if (offered.any { !it.files.downloading }) {
+            val metered = remember { context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true }
+            if (metered) {
+                Row {
+                    BasicText("  ", style = Mono.copy(fontSize = TextSize.Item))
+                    Note(stringResource(R.string.voice_parakeet_mobile_data), Palette.named("yellow") ?: Palette.accent)
+                }
             }
         }
     }
 }
 
 @Composable
+private fun EngineRow(
+    name: String,
+    picked: Boolean?,
+    size: String? = null,
+    onPick: (() -> Unit)? = null,
+    action: @Composable RowScope.() -> Unit = {},
+    detail: (@Composable ColumnScope.() -> Unit)? = null,
+) = Column(
+    Modifier
+        .fillMaxWidth()
+        .clip(LauncherStyle.shape(8.dp))
+        .then(if (onPick != null) Modifier.clickable(onClick = onPick) else Modifier)
+        .padding(vertical = 4.dp),
+) {
+    val item = Mono.copy(fontSize = TextSize.Item)
+    ActionsRow(actions = action) {
+        Row {
+            BasicText(
+                when (picked) {
+                    true -> "● "
+                    false -> "○ "
+                    null -> "  "
+                },
+                Modifier.alignByBaseline(),
+                style = item.copy(color = if (picked == true) Palette.accent else Palette.muted),
+            )
+            val color =
+                when (picked) {
+                    true -> Palette.accent
+                    false -> Palette.foreground
+                    null -> Palette.muted
+                }
+            BasicText(name, Modifier.alignByBaseline(), style = item.copy(color = color))
+            size?.let { BasicText(it.replace(' ', '\u00A0'), Modifier.alignByBaseline().padding(start = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small), softWrap = false) }
+        }
+    }
+    if (detail != null) {
+        Row {
+            BasicText("  ", style = item)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp), content = detail)
+        }
+    }
+}
+
+@Composable
+private fun Downloaded(
+    model: OwnModel,
+    picked: Boolean?,
+) {
+    val context = LocalContext.current
+    val known = model.unknownLanguage == null
+    EngineRow(
+        model.name,
+        picked = picked.takeIf { known },
+        size = model.size,
+        onPick = model.onPick.takeIf { known && picked == false },
+        action = { BracketAction(stringResource(R.string.files_delete), Palette.muted) { model.files.delete(context) } },
+        detail = model.unknownLanguage?.let { { Note(it, Palette.muted) } },
+    )
+}
+
+@Composable
 private fun Download(model: OwnModel) {
     val context = LocalContext.current
     val files = model.files
-    Note(model.about, Palette.muted)
-    if (files.downloading) {
-        val fraction = (files.done.toFloat() / files.size).coerceIn(0f, 1f)
-        Box(Modifier.fillMaxWidth().height(4.dp).clip(LauncherStyle.shape(2.dp)).background(Palette.muted.copy(alpha = 0.25f))) {
-            Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(Palette.accent))
+    EngineRow(
+        model.name,
+        picked = null,
+        size = model.size,
+        action = {
+            if (files.downloading) {
+                BracketAction(stringResource(R.string.voice_parakeet_cancel), Palette.muted) { files.cancel() }
+            } else {
+                BracketAction(stringResource(R.string.voice_parakeet_download), Palette.accent) { files.download(context) }
+            }
+        },
+    ) {
+        if (files.downloading) {
+            val fraction = (files.done.toFloat() / files.size).coerceIn(0f, 1f)
+            Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(4.dp).clip(LauncherStyle.shape(2.dp)).background(Palette.muted.copy(alpha = 0.25f))) {
+                Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(Palette.accent))
+            }
+            Note(
+                if (files.checking) stringResource(R.string.voice_parakeet_checking) else stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)),
+                Palette.muted,
+            )
+        } else {
+            Note(model.about, Palette.muted)
+            files.error?.let { Note(stringResource(R.string.voice_parakeet_failed, it), Palette.red) }
         }
-        Note(
-            if (files.checking) stringResource(R.string.voice_parakeet_checking) else stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)),
-            Palette.muted,
-        )
-        BracketAction(stringResource(R.string.voice_parakeet_cancel), Palette.muted) { files.cancel() }
-    } else {
-        files.error?.let { Note(stringResource(R.string.voice_parakeet_failed, it), Palette.red) }
-        BracketAction(stringResource(R.string.voice_parakeet_download), Palette.accent) { files.download(context) }
+    }
+}
+
+@Composable
+private fun EngineVoice(
+    speaker: Speaker,
+    voices: List<Voice>,
+    picked: String?,
+    language: String?,
+    launcher: Locale,
+    onPick: (String?) -> Unit,
+) {
+    val resources = LocalResources.current
+    var pickVoice by remember { mutableStateOf(false) }
+    // The engine's names (de-de-x-deb-local) say nothing to most. A voice and its online twin
+    // (de-de-x-deb-network) share the number.
+    val labels =
+        remember(voices) {
+            val numbers = HashMap<String, Int>()
+            val count = HashMap<String, Int>()
+            voices.associate { v ->
+                val region = v.locale.getDisplayCountry(launcher).ifEmpty { AppLanguage.name(v.locale.language) }
+                val twin = region + "|" + v.name.substringAfter("-x-", v.name).substringBeforeLast('-')
+                val n = numbers.getOrPut(twin) { (count[region] ?: 0).plus(1).also { count[region] = it } }
+                v.name to (if (v.isNetworkConnectionRequired) "$region $n · ${resources.getString(R.string.voice_online)}" else "$region $n")
+            }
+        }
+    val current = voices.firstOrNull { it.name == picked }
+    // A stand-in like Google's "de-DE-language" is left out of the engine's list.
+    val chosen by produceState<String?>(null, voices, current, language) {
+        value = if (current != null) null else speaker.current()?.let { v -> labels[v.name] ?: v.locale.getDisplayCountry(launcher).ifEmpty { null } }
+    }
+    val default = chosen?.let { stringResource(R.string.voice_default_named, it) } ?: stringResource(R.string.voice_default)
+    Setting(stringResource(R.string.voice_voice)) {
+        Box {
+            Pick(current?.let { labels[it.name] } ?: default) { pickVoice = true }
+            if (pickVoice) {
+                ChoicePopup(
+                    options = listOf<Voice?>(null) + voices,
+                    selected = current,
+                    position = BelowAnchorStart,
+                    onDismiss = { pickVoice = false },
+                    onPick = { onPick(it?.name) },
+                    label = { v -> v?.let { labels[it.name] } ?: default },
+                    sublabel = { v -> v?.name.orEmpty() },
+                )
+            }
+        }
     }
 }
 
@@ -403,17 +506,19 @@ private fun Note(
     color: Color,
 ) = BasicText(text, style = Mono.copy(color = color, fontSize = TextSize.Small))
 
+@Composable
+private fun Label(name: String) = BasicText(name, style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Item))
+
+private val WIDTH = 592.dp
+
 /** 1 is the engine's normal speed. */
 private val RATES = listOf(0.8f, 1f, 1.25f, 1.5f)
 
 @Composable
 private fun Setting(
     name: String,
-    value: @Composable () -> Unit,
-) = Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-    BasicText(name, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-    value()
-}
+    value: @Composable RowScope.() -> Unit,
+) = ActionsRow(Modifier.fillMaxWidth(), actions = value) { Label(name) }
 
 @Composable
 private fun Pick(

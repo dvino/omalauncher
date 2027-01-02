@@ -1,7 +1,6 @@
 package dev.omalauncher.voice
 
 import android.content.Context
-import dev.omalauncher.R
 import dev.omalauncher.voice.ModelFiles.Part
 import java.util.Locale
 
@@ -14,7 +13,7 @@ internal class TinyAsrModel private constructor(
     joinerPart: Pair<Long, String>,
     tokensPart: Pair<Long, String>,
 ) : SpeechModel {
-    override val title = R.string.voice_recognition_tinyasr
+    override val name = "TinyASR"
 
     override val files =
         ModelFiles(

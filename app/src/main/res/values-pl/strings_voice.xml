@@ -98,7 +98,6 @@
     <string name="voice_retrying">ponawiam: %1$s</string>
     <!-- The voice settings: the chip in the top row and the dialog it opens. -->
     <string name="voice_voice">głos</string>
-    <string name="voice_language">język</string>
     <!-- The language picked in the launcher, which Voice uses unless another is picked; %1$s is its name. -->
     <string name="voice_language_launcher">domyślny (%1$s)</string>
     <string name="voice_default">domyślny</string>
@@ -113,18 +112,14 @@
     <string name="voice_recognition">rozpoznawanie mowy</string>
     <!-- Which recognizer listens: the phone's own (usually Google's), as opposed to Parakeet. -->
     <string name="voice_recognition_phone">z telefonu</string>
-    <string name="voice_recognition_tinyasr">TinyASR, na tym telefonie</string>
-    <string name="voice_tinyasr_about">TinyASR rozpoznaje mowę na samym telefonie: offline, bez sygnałów dźwiękowych i z małym zużyciem pamięci. Do pobrania dla jednego języka: %1$s.</string>
-    <string name="voice_tinyasr_delete">usuń TinyASR · %1$s</string>
-    <string name="voice_recognition_parakeet">Parakeet, na tym telefonie</string>
-    <string name="voice_parakeet_about">Parakeet rozpoznaje mowę na samym telefonie: offline, bez sygnałów dźwiękowych, w 25 językach europejskich. Do pobrania: %1$s.</string>
+    <string name="voice_tinyasr_short">offline, bez sygnałów dźwiękowych i z małym zużyciem pamięci</string>
+    <string name="voice_parakeet_short">offline, bez sygnałów dźwiękowych, w 25 językach europejskich</string>
     <string name="voice_parakeet_download">pobierz</string>
     <string name="voice_parakeet_mobile_data">używasz danych komórkowych</string>
     <!-- Download progress: %1$s and %2$s are sizes, like 312 MB of 670 MB. -->
     <string name="voice_parakeet_progress">%1$s z %2$s</string>
     <string name="voice_parakeet_checking">sprawdzanie pobranego pliku…</string>
     <string name="voice_parakeet_cancel">anuluj</string>
-    <string name="voice_parakeet_delete">usuń Parakeet · %1$s</string>
     <string name="voice_parakeet_failed">pobieranie przerwane: %1$s</string>
     <string name="voice_parakeet_space">za mało miejsca: potrzeba jeszcze %1$s</string>
     <string name="voice_parakeet_damaged">pobrany plik jest uszkodzony; spróbuj ponownie</string>
@@ -133,9 +128,7 @@
     <!-- Reading aloud in the voice settings: the phone's text-to-speech, or Supertonic, downloaded on request. -->
     <string name="voice_reading">czytanie na głos</string>
     <string name="voice_reading_phone">zamiana tekstu na mowę z telefonu</string>
-    <string name="voice_reading_supertonic">Supertonic, na tym telefonie</string>
-    <string name="voice_supertonic_about">Supertonic czyta odpowiedzi na głos na samym telefonie: offline, naturalnymi głosami, w 31 językach. Do pobrania: %1$s.</string>
-    <string name="voice_supertonic_delete">usuń Supertonic · %1$s</string>
+    <string name="voice_supertonic_short">offline, naturalnymi głosami, w 31 językach</string>
     <!-- %1$s is a language name, like Chinese. -->
     <string name="voice_supertonic_language">Supertonic nie zna tego języka (%1$s): zamiast niego działa zamiana tekstu na mowę z telefonu.</string>
     <!-- Supertonic's voices, numbered: female 1 to 5, male 1 to 5. -->
@@ -173,16 +166,17 @@
     <string name="screen_ask_no">nie</string>
     <string name="screen_ask_allow">zezwól</string>
     <string name="screen_ask_always">zawsze</string>
+    <string name="voice_everywhere">wszędzie</string>
     <string name="voice_home_bubble">dymek na ekranie głównym</string>
     <string name="voice_screen">ekran</string>
     <string name="voice_screen_on">agent widzi ekran i może go obsługiwać</string>
     <string name="voice_screen_off">agent nie widzi ekranu</string>
-    <string name="voice_screen_why">android pozwala agentowi widzieć ekran tylko przez usługę ułatwień dostępu. włącz usługę omalaunchera na liście, która się otworzy: agent będzie wtedy czytać ekran, a klikać i pisać tylko w aplikacjach, na które pozwolisz. ta sama usługa blokuje ekran dwukrotnym dotknięciem</string>
+    <string name="voice_screen_why">android pozwala agentowi widzieć ekran tylko przez usługę ułatwień dostępu. włącz usługę omalaunchera na liście, która się otworzy: agent będzie wtedy czytać ekran, a klikać i pisać tylko w aplikacjach, na które pozwolisz</string>
     <string name="voice_message_waits">twoja wiadomość czeka, aż %1$s skończy</string>
     <string name="voice_assistant">asystent telefonu</string>
     <string name="voice_assistant_on">przytrzymaj przycisk zasilania lub przesuń palcem z dolnego rogu, by rozmawiać w dowolnej aplikacji</string>
     <string name="voice_assistant_off">wybierz %1$s jako aplikację asystenta cyfrowego. potem przytrzymaj przycisk zasilania lub przesuń palcem z dolnego rogu, by rozmawiać w dowolnej aplikacji</string>
-    <string name="voice_assistant_texts">android daje asystentowi także dostęp do twoich SMS-ów i historii połączeń. widżety nadal nie mogą ich używać, dopóki na to nie pozwolisz</string>
+    <string name="voice_assistant_texts">android daje asystentowi także dostęp do twoich SMS-ów i historii połączeń</string>
     <string name="voice_no_tts">na tym telefonie nie ma zamiany tekstu na mowę: odpowiedzi nie są czytane na głos</string>
     <string name="voice_cant_read_aloud">nie udało się przeczytać odpowiedzi na głos; czy jest zainstalowany głos w jej języku?</string>
 </resources>
