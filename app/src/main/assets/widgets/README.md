@@ -87,7 +87,7 @@ A file holds declarations, then the nodes it shows:
   while a is null. Lists have `map`, `filter`, `sortBy` and the rest. Colors are the theme's names (`accent`,
   `foreground`, `muted`, `red`, ...), so widgets follow theme changes.
 - `meta { owl: 12 }` says which version of the language the file needs. Declare the highest it uses; without it,
-  it's 1. This launcher has 37.
+  it's 1. This launcher has 38.
 - Text is written in the language of whoever uses the widget. One meant for the store keeps its text in
   `strings { en { ... } id { ... } }` and shows `str.name`, the phone's language's (owl 16, see Text in more
   languages in docs/declarations.md).
@@ -102,7 +102,7 @@ sources and states it reads (`load`, `cpu`) declared there.
 | read | for |
 |---|---|
 | docs/declarations.md | sources (`cmd`, `http`, `ws`, `stream`, `file`, `clock`), state, lets, triggers (`every`, `every frame`, `at`, `when`, `on`, `on … each`), putting values into commands and URLs, `requires` and working without Linux |
-| docs/android.md | the phone's data: battery, power, the device and system, network, SIM, media, notifications, volume, the next alarm, modes, apps, recent apps, the drawer, the strip, agents, key bar modifiers, speech, location, calendar, motion (tilt and spin), acceleration and shakes, the compass, environment sensors (air pressure, light, temperature, humidity), steps, AirPods, calls and contacts, text messages |
+| docs/android.md | the phone's data: battery, power, the device and system, network, SIM, media, notifications, volume, the next alarm, modes, apps, recent apps, the drawer, the strip, agents, key bar modifiers, speech, location, calendar, motion (tilt and spin), acceleration and shakes, the compass, environment sensors (air pressure, light, temperature, humidity), steps, AirPods and Soundcore earbuds, calls and contacts, text messages |
 | docs/expressions.md | operators and every function, dates and times, numbers, changing lists and maps, chance |
 | docs/nodes.md | every node and its properties, the tile's size, text in pieces, fonts, gradients, frosted glass, images from the web, components, Terminal, Browser |
 | docs/handlers.md | handlers, every action, sending to web APIs with `post`, tokens and passwords, sounds |

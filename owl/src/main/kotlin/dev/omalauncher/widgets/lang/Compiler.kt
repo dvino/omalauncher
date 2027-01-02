@@ -15,7 +15,7 @@ class Compiler private constructor(
 
         const val MAX_SCREEN_NODES = 1000
 
-        const val LEVEL = 37
+        const val LEVEL = 38
         private const val MAX_ASSET_BYTES = 2 shl 20
 
         private const val MAX_PAGE = 1000
@@ -897,6 +897,7 @@ class Compiler private constructor(
                 if (e.name == "calls") commands += PhoneAccess.Calls.text
                 if (e.name == "sms") commands += PhoneAccess.Sms.text
                 if (e.name == "airpods") commands += PhoneAccess.AirPods.text
+                if (e.name == "earbuds") commands += PhoneAccess.Earbuds.text
                 if (e.name == "motion") commands += PhoneAccess.Motion.text
                 if (e.name == "acceleration") commands += PhoneAccess.Acceleration.text
                 if (e.name == "compass") commands += PhoneAccess.Compass.text

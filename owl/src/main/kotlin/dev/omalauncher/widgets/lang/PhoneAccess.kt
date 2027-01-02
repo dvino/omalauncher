@@ -13,6 +13,7 @@ internal enum class PhoneAccess(
     Calls("read the phone's calls and contacts, once you allow it"),
     Sms("read your text messages, once you allow it"),
     AirPods("read and change the AirPods connected to the phone over Bluetooth, once you allow it"),
+    Earbuds("read your Soundcore earbuds' and case's battery over Bluetooth, once you allow it"),
     Motion("read how the phone is tilted while it shows"),
     Acceleration("read how the phone is moved and shaken while it shows"),
     Compass("read which way the phone points while it shows"),

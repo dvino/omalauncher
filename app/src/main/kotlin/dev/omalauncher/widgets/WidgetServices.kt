@@ -154,6 +154,7 @@ class WidgetServices(
     val surroundings = Surroundings(context)
     private val compass = Compass(context)
     val airpods = AirPods(context, scope)
+    val earbuds = EarbudsBattery(context)
     val grants = AssistantGrants.of(context).apply { sync() }
     private val confirm = { runtime.openSettings(SettingsPage.Permissions) }
     val calls = PhoneCalls(context, media, grants, confirm)
@@ -206,6 +207,7 @@ class WidgetServices(
             "modes" -> modes.value()
             "sim" -> sim.value()
             "airpods" -> airpods.value()
+            "earbuds" -> earbuds.value()
             "apps" -> apps()
             "agents" -> agents()
             "recent" -> recent()

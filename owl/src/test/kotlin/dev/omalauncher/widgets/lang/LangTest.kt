@@ -1759,6 +1759,16 @@ class LangTest {
         assertEquals(listOf("reads and changes the AirPods connected to the phone; check where it sends what it reads"), Review.risks(p.commands).map { it.removePrefix("command ").substringBefore(": ") })
     }
 
+    @Test fun earbudsSourceNeedsOwl38() {
+        val src = "widget {\n meta { owl: 38 }\n source b = android.earbuds every 15s\n Text { text: b.left.level }\n}"
+        val p = Compiler.compile(src)
+        assertEquals("android.earbuds", (p.globals.single() as Global.Source).kind)
+        assertEquals(15.0, (p.globals.single() as Global.Source).every, 0.0)
+        assertEquals(listOf(PhoneAccess.Earbuds.text), p.commands)
+        assertEquals(listOf("sees your earbuds' and case's battery levels; check nothing sends them elsewhere"), Review.risks(p.commands).map { it.removePrefix("command ").substringBefore(": ") })
+        assertTrue(compileError(src.replace("owl: 38", "owl: 37")).contains("owl 38"))
+    }
+
     @Test fun keyNamesAndCombos() {
         assertEquals(KeyNames.Combo(1, emptyList()), KeyNames.combo("esc"))
         assertEquals(KeyNames.Combo(46, listOf(29)), KeyNames.combo("ctrl+c"))

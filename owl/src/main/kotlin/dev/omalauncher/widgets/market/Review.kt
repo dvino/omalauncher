@@ -240,6 +240,7 @@ class Review(
                 Regex("""^send text messages""") to "sends text messages as you, which can cost money; check which numbers it texts and what it says",
                 Regex("""^read the clipboard""") to "reads what you copied (passwords, codes) when you tap; check nothing sends it elsewhere",
                 Regex("""^read and change the AirPods""") to "reads and changes the AirPods connected to the phone; check where it sends what it reads",
+                Regex("""^read your Soundcore earbuds""") to "sees your earbuds' and case's battery levels; check nothing sends them elsewhere",
                 Regex("""^read Android notifications""") to "sees every notification on the phone; check nothing sends them anywhere",
                 Regex("""^reply to notifications as you""") to "sends messages as you through other apps; check when it replies and what it says",
                 Regex("""^press the buttons on notifications""") to "presses buttons on other apps' notifications (delete, archive, call back); check which and when",
