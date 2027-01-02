@@ -14,13 +14,10 @@
     <string name="store_kind_panel">панел</string>
     <string name="store_kind_keybar">лента с клавиши</string>
     <string name="store_pick_widget">изберете уиджет, за да видите какво инсталира и изпълнява</string>
-    <string name="store_pick_face">изберете уиджет на цял екран, за да видите какво инсталира и изпълнява</string>
     <string name="store_pick_app">изберете приложение, за да видите какво инсталира и изпълнява</string>
     <string name="store_pick_panel">изберете панел, за да видите какво инсталира и изпълнява</string>
-    <string name="store_pick_keybar">изберете лента с клавиши, за да видите какво инсталира и изпълнява</string>
     <string name="store_kind_strips">ленти с приложения</string>
     <string name="store_kind_strip">лента с приложения</string>
-    <string name="store_pick_strip">изберете лента с приложения, за да видите какво инсталира и изпълнява</string>
     <string name="store_search">търсене: %2$s (%1$d)</string>
     <string name="store_tab_all">всички</string>
     <string name="store_tab_new">нови</string>

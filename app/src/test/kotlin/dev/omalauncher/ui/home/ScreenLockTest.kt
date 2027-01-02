@@ -2,12 +2,10 @@ package dev.omalauncher.ui.home
 
 import dev.omalauncher.linux.ShellResult
 import dev.omalauncher.widgets.lang.Compiler
-import dev.omalauncher.widgets.lang.Program
 import dev.omalauncher.widgets.lang.Value
 import dev.omalauncher.widgets.runtime.Services
 import dev.omalauncher.widgets.runtime.WidgetInstance
 import kotlinx.coroutines.flow.Flow
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

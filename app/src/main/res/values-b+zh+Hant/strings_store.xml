@@ -16,13 +16,10 @@
     <string name="store_kind_keybar">按鍵列</string>
 
     <string name="store_pick_widget">選一個小工具，看看它會安裝和執行什麼</string>
-    <string name="store_pick_face">選一個全螢幕小工具，看看它會安裝和執行什麼</string>
     <string name="store_pick_app">選一個應用程式，看看它會安裝和執行什麼</string>
     <string name="store_pick_panel">選一個面板，看看它會安裝和執行什麼</string>
-    <string name="store_pick_keybar">選一個按鍵列，看看它會安裝和執行什麼</string>
     <string name="store_kind_strips">應用程式列</string>
     <string name="store_kind_strip">應用程式列</string>
-    <string name="store_pick_strip">選一個應用程式列，看看它會安裝和執行什麼</string>
 
     <string name="store_search">搜尋 %1$d 個%2$s</string>
     <string name="store_tab_all">全部</string>

@@ -14,13 +14,10 @@
     <string name="store_kind_panel">panel</string>
     <string name="store_kind_keybar">lišta kláves</string>
     <string name="store_pick_widget">vyberte widget a uvidíte, co instaluje a spouští</string>
-    <string name="store_pick_face">vyberte celoobrazovkový widget a uvidíte, co instaluje a spouští</string>
     <string name="store_pick_app">vyberte aplikaci a uvidíte, co instaluje a spouští</string>
     <string name="store_pick_panel">vyberte panel a uvidíte, co instaluje a spouští</string>
-    <string name="store_pick_keybar">vyberte lištu kláves a uvidíte, co instaluje a spouští</string>
     <string name="store_kind_strips">lišty nedávných aplikací</string>
     <string name="store_kind_strip">lišta nedávných aplikací</string>
-    <string name="store_pick_strip">vyberte lištu nedávných aplikací a uvidíte, co instaluje a spouští</string>
     <string name="store_search">hledat: %2$s (%1$d)</string>
     <string name="store_tab_all">vše</string>
     <string name="store_tab_new">nové</string>

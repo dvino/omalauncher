@@ -327,7 +327,7 @@ class Market(
     fun previewLacksFrame(
         e: CatalogEntry,
         theme: String?,
-    ) = e.previewFor(theme, Palette.isLight) in picturesWithoutFrame
+    ) = e.previewFor(theme, Palette.isLight)?.let { it in picturesWithoutFrame } == true
 
     private fun picture(
         path: String,

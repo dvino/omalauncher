@@ -30,8 +30,6 @@ class Vt(
 
     fun replies(): ByteArray? = live { VtNative.replies(it) }
 
-    val held get() = state and HELD != 0
-
     fun resize(
         cols: Int,
         rows: Int,

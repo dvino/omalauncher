@@ -120,11 +120,12 @@ class WaylandServer(
     }
 
     fun surfaceCommitted(surface: Surface) {
-        val renderer = toplevelOf(surface)?.renderer
+        val toplevel = toplevelOf(surface)
+        val renderer = toplevel?.renderer
         when {
             renderer != null -> renderer.requestFrame()
             // A client may wait on the frame callbacks of a surface no window draws, a cursor say.
-            surface.wantsFrame && toplevelOf(surface) == null -> orphans.schedule(surface)
+            surface.wantsFrame && toplevel == null -> orphans.schedule(surface)
         }
     }
 

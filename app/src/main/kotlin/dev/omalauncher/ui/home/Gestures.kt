@@ -200,14 +200,10 @@ internal fun Runtime.gestureProblems(): List<Pair<String, List<String>>> {
 }
 
 @Composable
-internal fun Modifier.drawerSwipe(
-    state: LauncherState,
-    enabled: Boolean = true,
-): Modifier {
+internal fun Modifier.drawerSwipe(state: LauncherState): Modifier {
     val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
     return draggable(
         orientation = Orientation.Vertical,
-        enabled = enabled,
         state = rememberDraggableState { dy -> state.dragBy(-dy / screenHeight) },
         onDragStopped = { velocity -> state.settle(velocity) },
     )

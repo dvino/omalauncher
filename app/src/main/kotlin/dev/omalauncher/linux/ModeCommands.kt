@@ -67,7 +67,7 @@ class ModeCommands(
         if (level == null && word != "on" && word != "off") return PhoneAnswer.Usage(TORCH_USAGE)
         if (!phone.hasTorch()) return PhoneAnswer.Error("this phone has no torch")
         val on = word != "off"
-        phone.torch(level?.let { Num(it.toDouble()) } ?: Str(word!!))
+        phone.torch(level?.let { Num(it.toDouble()) } ?: Str(word))
         repeat(TORCH_TRIES) {
             sleep(TORCH_STEP_MS)
             if (phone.modes().flag("torch") == on) return PhoneAnswer.Ok(null)

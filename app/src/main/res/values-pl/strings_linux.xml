@@ -39,7 +39,6 @@
     <!-- Lines setup adds to the output it shows. %1$s: the error (technical, English). %2$d of %3$d: the attempt. -->
     <string name="linux_log_retrying">%1$s; ponowna próba (%2$d z %3$d)</string>
     <!-- %1$s: the step (Installing packages), %2$s: the error (technical, English). -->
-    <string name="linux_log_step_failed">%1$s nie powiodło się: %2$s; ponów w ustawieniach</string>
     <!-- %1$s: a coding agent's name. -->
     <string name="linux_log_agent_failed">nie udało się zainstalować: %1$s; spróbuj ponownie w ustawieniach › agenci kodujący</string>
 

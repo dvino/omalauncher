@@ -34,6 +34,14 @@ class TarballTest {
     }
 
     @Test
+    fun aFileThatLeadsOutOfTheFolderIsLeftOut() {
+        val into = folder.newFolder("theme")
+        unpack(tarball("../evil.png" to 0, "a/../../evil.png" to 0, "ok.png" to 0), into, 1) { true }
+        assertEquals(listOf("theme"), folder.root.list()!!.toList())
+        assertEquals(listOf("ok.png"), into.list()!!.toList())
+    }
+
+    @Test
     fun aThemeOverTheLimitIsRefused() {
         assertThrows(IllegalStateException::class.java) {
             unpack(tarball("backgrounds/a.png" to 2, "backgrounds/b.png" to 2), folder.root, 3) { true }

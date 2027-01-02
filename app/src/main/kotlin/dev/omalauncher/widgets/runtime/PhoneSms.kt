@@ -193,7 +193,7 @@ class PhoneSms(
                 flowOf(value(g, emptyList()))
             } else {
                 changes().mapLatest {
-                    withContext(Dispatchers.IO) { read(g, contacts) }
+                    withContext(Dispatchers.IO) { read(g) }
                 }.filterNotNull().catch { if (it is SecurityException) emit(value(Grants(false, sending, contacts), emptyList())) else throw it }
             }
         }.distinctUntilChanged()
@@ -215,12 +215,9 @@ class PhoneSms(
         }.conflate()
 
     @WorkerThread
-    private fun read(
-        g: Grants,
-        withNames: Boolean,
-    ): Value? =
+    private fun read(g: Grants): Value? =
         try {
-            value(g, messages(withNames))
+            value(g, messages(g.contacts))
         } catch (e: SecurityException) {
             throw e
         } catch (e: RuntimeException) {

@@ -866,8 +866,6 @@ class NativeTerminalView(
                     measureCells()
                     return true
                 }
-
-                override fun onScaleEnd(detector: ScaleGestureDetector) = Unit
             },
         )
 

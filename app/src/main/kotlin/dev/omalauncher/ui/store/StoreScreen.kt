@@ -386,11 +386,8 @@ private fun StoreSwitch(
 @StringRes
 private fun pickText(kind: OwlKind) =
     when (kind) {
-        OwlKind.Widget -> R.string.store_pick_widget
-        OwlKind.Face -> R.string.store_pick_face
         OwlKind.App -> R.string.store_pick_app
         OwlKind.Panel -> R.string.store_pick_panel
-        OwlKind.Keybar -> R.string.store_pick_keybar
-        OwlKind.Strip -> R.string.store_pick_strip
         OwlKind.Wallpaper -> R.string.store_pick_wallpaper
+        else -> R.string.store_pick_widget
     }

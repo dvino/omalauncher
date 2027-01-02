@@ -196,7 +196,6 @@ internal class CurlSheet(private val height: Float) {
     private var secondsLoose = 0f
 
     val points = FloatArray(MESH_POINTS * 3)
-    val angles = FloatArray(MESH_POINTS)
 
     private var bendArc = 0f
     private var bendStart = 0f
@@ -233,7 +232,6 @@ internal class CurlSheet(private val height: Float) {
 
     fun build() {
         var p = 0
-        var q = 0
         val step = 1f / MESH_COLUMNS
         for (row in 0..MESH_ROWS) {
             val v = row.toFloat() / MESH_ROWS
@@ -253,7 +251,6 @@ internal class CurlSheet(private val height: Float) {
                 points[p++] = x
                 points[p++] = v * height
                 points[p++] = z
-                angles[q++] = a
             }
         }
     }
@@ -704,7 +701,6 @@ private class CurlPainter {
     fun back(
         canvas: Canvas,
         picture: Bitmap,
-        left: Float,
         wide: Float,
     ) {
         if (backShaderOf !== picture) {
@@ -712,7 +708,7 @@ private class CurlPainter {
             backShaderOf = picture
         }
         matrix.setScale(-1f, 1f)
-        matrix.postTranslate(wide + left, 0f)
+        matrix.postTranslate(wide, 0f)
         val saved = canvas.save()
         canvas.clipPath(folded)
         mesh(canvas, backShader!!) { upper, lower -> maxOf(0, minOf(upper, lower) - 1) until MESH_COLUMNS }
@@ -879,7 +875,7 @@ internal class PageCurlStage(private val pager: PagerState) {
             if (book) painter.whereNotFoldedOver(canvas) { clipRect(0f, 0f, w / 2f, h) { flat(leaf) } }
             painter.whereUncovered(canvas) { clipRect(spine, 0f, w, h) { flat(leaf + 1) } }
             if (front != null) painter.front(canvas, front, spine, backHidesFront = back == null)
-            if (back != null) painter.back(canvas, back, 0f, wide) else painter.back(canvas, backColor.toArgb())
+            if (back != null) painter.back(canvas, back, wide) else painter.back(canvas, backColor.toArgb())
         }
     }
 

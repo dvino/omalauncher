@@ -139,10 +139,7 @@ private val LabelWidth: Dp
     @Composable get() = 104.dp * (with(LocalDensity.current) { TextSize.Body.toDp() } / TextSize.Body.value.dp).coerceAtLeast(1f)
 
 @Composable
-internal fun OptionLabel(
-    text: String,
-    modifier: Modifier = Modifier,
-) = BasicText(text, modifier.width(LabelWidth).padding(end = 8.dp), style = Mono.copy(color = Palette.muted))
+internal fun OptionLabel(text: String) = BasicText(text, Modifier.width(LabelWidth).padding(end = 8.dp), style = Mono.copy(color = Palette.muted))
 
 @Composable
 internal fun OptionHint(

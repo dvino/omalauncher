@@ -134,11 +134,11 @@ class VtTest {
     }
 
     @Test fun synchronizedOutputHoldsTheScreen() {
-        assertFalse(vt.held)
+        assertFalse(vt.state and Vt.HELD != 0)
         write("\u001b[?2026h")
-        assertTrue(vt.held)
+        assertTrue(vt.state and Vt.HELD != 0)
         write("\u001b[?2026l")
-        assertFalse(vt.held)
+        assertFalse(vt.state and Vt.HELD != 0)
     }
 
     @Test fun legacyKeys() {

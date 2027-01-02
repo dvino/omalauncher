@@ -2,7 +2,6 @@ package dev.omalauncher.ui.files
 
 import android.content.Context
 import android.text.format.DateFormat
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue

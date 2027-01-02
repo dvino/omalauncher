@@ -37,7 +37,6 @@
     <!-- Lines setup adds to the output it shows. %1$s: the error (technical, English). %2$d of %3$d: the attempt. -->
     <string name="linux_log_retrying">⁨%1$s⁩؛ تلاش دوباره (%2$d از %3$d)</string>
     <!-- %1$s: the step (Installing packages), %2$s: the error (technical, English). -->
-    <string name="linux_log_step_failed">⁨%1$s⁩ ناموفق بود: ⁨%2$s⁩؛ در تنظیمات دوباره تلاش کنید</string>
     <!-- %1$s: a coding agent's name. -->
     <string name="linux_log_agent_failed">⁨%1$s⁩ نصب نشد؛ در تنظیمات › عامل‌های برنامه‌نویسی دوباره تلاش کنید</string>
 

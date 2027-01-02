@@ -14,13 +14,10 @@
     <string name="store_kind_panel">paneel</string>
     <string name="store_kind_keybar">toetsenbalk</string>
     <string name="store_pick_widget">kies een widget om te zien wat die installeert en uitvoert</string>
-    <string name="store_pick_face">kies een schermvullende widget om te zien wat die installeert en uitvoert</string>
     <string name="store_pick_app">kies een app om te zien wat die installeert en uitvoert</string>
     <string name="store_pick_panel">kies een paneel om te zien wat het installeert en uitvoert</string>
-    <string name="store_pick_keybar">kies een toetsenbalk om te zien wat die installeert en uitvoert</string>
     <string name="store_kind_strips">app-balken</string>
     <string name="store_kind_strip">app-balk</string>
-    <string name="store_pick_strip">kies een app-balk om te zien wat die installeert en uitvoert</string>
     <string name="store_search">zoeken in %1$d %2$s</string>
     <string name="store_tab_all">alle</string>
     <string name="store_tab_new">nieuw</string>

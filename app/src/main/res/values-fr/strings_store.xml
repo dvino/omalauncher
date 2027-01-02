@@ -16,13 +16,10 @@
     <string name="store_kind_keybar">barre de touches</string>
 
     <string name="store_pick_widget">choisis un widget pour voir ce qu’il installe et exécute</string>
-    <string name="store_pick_face">choisis un widget plein écran pour voir ce qu’il installe et exécute</string>
     <string name="store_pick_app">choisis une appli pour voir ce qu’elle installe et exécute</string>
     <string name="store_pick_panel">choisis un panneau pour voir ce qu’il installe et exécute</string>
-    <string name="store_pick_keybar">choisis une barre de touches pour voir ce qu’elle installe et exécute</string>
     <string name="store_kind_strips">barres d’applis</string>
     <string name="store_kind_strip">barre d’applis</string>
-    <string name="store_pick_strip">choisis une barre d’applis pour voir ce qu’elle installe et exécute</string>
 
     <string name="store_search">rechercher parmi %1$d %2$s</string>
     <string name="store_tab_all">tout</string>

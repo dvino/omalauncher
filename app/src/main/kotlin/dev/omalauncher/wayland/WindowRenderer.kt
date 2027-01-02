@@ -113,8 +113,6 @@ class WindowRenderer(
     @Volatile
     var visibleHeight = 0
 
-    private var drawn: List<Layer> = emptyList()
-
     @Volatile
     private var redrawAll = true
     private val dirty = IntArray(4)
@@ -178,7 +176,6 @@ class WindowRenderer(
             if (native == 0L) return
             val layers = synchronized(server) { buildScene() }
             redrawAll = collectDirty(layers) && !draw(layers)
-            drawn = layers
             scene = layers
         }
         synchronized(server) {
@@ -202,7 +199,7 @@ class WindowRenderer(
             r = maxOf(r, layer.x + kotlin.math.ceil(d[2] * sx).toInt())
             b = maxOf(b, layer.y + kotlin.math.ceil(d[3] * sy).toInt())
         }
-        if (redrawAll || layers != drawn) {
+        if (redrawAll || layers != scene) {
             l = 0
             t = 0
             r = width

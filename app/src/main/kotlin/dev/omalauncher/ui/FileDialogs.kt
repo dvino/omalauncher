@@ -127,7 +127,6 @@ internal fun ConfirmDialog(
     message: String,
     confirm: String,
     onDismiss: () -> Unit,
-    confirmColor: Color = Palette.red,
     onConfirm: () -> Unit,
 ) {
     DialogFrame(onDismiss) {
@@ -135,7 +134,7 @@ internal fun ConfirmDialog(
         BasicText(message, style = Mono.copy(color = Palette.muted))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             BracketAction(stringResource(R.string.files_cancel), Palette.muted, onClick = onDismiss)
-            BracketAction(confirm, confirmColor, onClick = onConfirm)
+            BracketAction(confirm, Palette.red, onClick = onConfirm)
         }
     }
 }

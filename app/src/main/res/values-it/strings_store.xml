@@ -16,13 +16,10 @@
     <string name="store_kind_keybar">barra dei tasti</string>
 
     <string name="store_pick_widget">scegli un widget per vedere cosa installa ed esegue</string>
-    <string name="store_pick_face">scegli un widget a schermo intero per vedere cosa installa ed esegue</string>
     <string name="store_pick_app">scegli un’app per vedere cosa installa ed esegue</string>
     <string name="store_pick_panel">scegli un pannello per vedere cosa installa ed esegue</string>
-    <string name="store_pick_keybar">scegli una barra dei tasti per vedere cosa installa ed esegue</string>
     <string name="store_kind_strips">barre app recenti</string>
     <string name="store_kind_strip">barra app recenti</string>
-    <string name="store_pick_strip">scegli una barra app recenti per vedere cosa installa ed esegue</string>
 
     <string name="store_search">cerca tra %1$d %2$s</string>
     <string name="store_tab_all">tutto</string>

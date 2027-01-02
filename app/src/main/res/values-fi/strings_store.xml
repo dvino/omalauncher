@@ -16,13 +16,10 @@
     <string name="store_kind_keybar">näppäinrivi</string>
 
     <string name="store_pick_widget">valitse widget, niin näet, mitä se asentaa ja suorittaa</string>
-    <string name="store_pick_face">valitse koko näytön widget, niin näet, mitä se asentaa ja suorittaa</string>
     <string name="store_pick_app">valitse sovellus, niin näet, mitä se asentaa ja suorittaa</string>
     <string name="store_pick_panel">valitse paneeli, niin näet, mitä se asentaa ja suorittaa</string>
-    <string name="store_pick_keybar">valitse näppäinrivi, niin näet, mitä se asentaa ja suorittaa</string>
     <string name="store_kind_strips">sovellusrivit</string>
     <string name="store_kind_strip">sovellusrivi</string>
-    <string name="store_pick_strip">valitse sovellusrivi, niin näet, mitä se asentaa ja suorittaa</string>
 
     <string name="store_search">hae · %2$s (%1$d)</string>
     <string name="store_tab_all">kaikki</string>
