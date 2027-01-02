@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -51,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import dev.omalauncher.R
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
-import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
@@ -98,16 +96,8 @@ internal fun rememberPreview(
     e: CatalogEntry,
     theme: String?,
 ): ImageBitmap? {
-    val look = market.drawnLook(e, tileLook())
-    val preview by produceState<ImageBitmap?>(null, e.previewFor(theme), look) { value = market.preview(e, theme, look) }
+    val preview by produceState<ImageBitmap?>(null, e.previewFor(theme, Palette.isLight)?.let(market::shownAs)) { value = market.preview(e, theme) }
     return preview
-}
-
-@Composable
-internal fun tileLook(): String {
-    val style = LauncherStyle.style
-    val settings = listOf(Style.FONT, Style.TILE_OPACITY, Style.TILE_FROST, Style.TILE_BORDER_WIDTH, Style.TILE_BORDER, Style.CORNER_SCALE).map { style[it] }
-    return (listOf(Palette.current.named.hashCode(), Palette.isLight, LocalDensity.current.density, LocalLayoutDirection.current) + settings).joinToString("-")
 }
 
 @Composable
@@ -137,8 +127,7 @@ private fun rememberCardPreview(
             portrait != null -> (w * portrait).toInt() to portrait
             else -> with(density) { CardPreviewHeight.roundToPx() } to (if (market.kind == OwlKind.Widget) null else CardPreviewHeight / CardPreviewMinWidth)
         }
-    val look = market.drawnLook(e, tileLook())
-    val preview by produceState<ImageBitmap?>(null, e.previewFor(theme), w, h, look) { value = market.thumbnail(e, theme, w, h, top, look) }
+    val preview by produceState<ImageBitmap?>(null, e.previewFor(theme, Palette.isLight)?.let(market::shownAs), w, h) { value = market.thumbnail(e, theme, w, h, top) }
     return preview
 }
 
@@ -180,7 +169,7 @@ private fun Card(
             if (preview != null && market.kind != OwlKind.Widget) {
                 Image(preview, null, Modifier.fillMaxSize(), alignment = Alignment.TopCenter, contentScale = ContentScale.FillWidth)
             } else if (preview != null) {
-                Image(preview, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                Image(preview, null, Modifier.aspectRatio(preview.width.toFloat() / preview.height).tileFrame(market, e, theme), contentScale = ContentScale.Fit)
             } else {
                 Box(Modifier.fillMaxSize().background(Palette.surface), contentAlignment = Alignment.Center) {
                     BasicText(e.name, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
@@ -193,6 +182,12 @@ private fun Card(
         }
     }
 }
+
+internal fun Modifier.tileFrame(
+    market: Market,
+    e: CatalogEntry,
+    theme: String?,
+) = if (market.previewLacksFrame(e, theme)) frame(1.dp, Palette.border, radius = 8.dp) else this
 
 private fun Modifier.card(
     selected: Boolean,

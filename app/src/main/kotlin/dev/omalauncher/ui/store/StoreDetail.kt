@@ -156,10 +156,8 @@ internal class Viewed(
 @Composable
 private fun Screens(
     market: Market,
-    e: CatalogEntry,
-    look: String?,
     preview: ImageBitmap?,
-    screens: List<Any>,
+    screens: List<String>,
     onView: (ImageBitmap, (suspend () -> ImageBitmap?)?) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxWidth()) {
     val most = maxWidth * 0.8f
@@ -167,12 +165,9 @@ private fun Screens(
     LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         val placeholder = preview?.let { it.width.toFloat() / it.height } ?: PHONE_RATIO
         item(key = "preview") { Shot(preview, most, placeholder) { onView(it, null) } }
-        items(screens.size, key = { it }) { n ->
-            val path = screens[n]
-            val img by produceState((path as? String)?.let { market.decodedImage(it, shotHeight) }, path, shotHeight, look) {
-                if (value == null || path !is String) value = if (path is String) market.image(path, shotHeight) else market.drawnScreen(e, n + 1, look.orEmpty(), shotHeight)
-            }
-            Shot(img, most, placeholder) { onView(it) { if (path is String) market.image(path) else market.drawnScreen(e, n + 1, look.orEmpty()) } }
+        items(screens, key = { it }) { path ->
+            val img by produceState(market.decodedImage(path, shotHeight), market.shownAs(path), shotHeight) { market.image(path, shotHeight)?.let { value = it } }
+            Shot(img, most, placeholder) { onView(it) { market.image(path) } }
         }
     }
 }
@@ -227,12 +222,10 @@ internal fun Detail(
     val along = companions.filter { it.canInstall && it.key !in skipped }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val appPage = market.kind == OwlKind.App
-        val look = market.drawnLook(e, tileLook())
-        val drawnScreens = market.drawnScreens(e)
-        val screens: List<Any> = if (look != null && drawnScreens > 0) List(drawnScreens) { it } else e.screensFor(theme)
+        val screens = e.screensFor(theme, Palette.isLight)
         val shots = @Composable {
             if (screens.isNotEmpty()) {
-                Screens(market, e, look, preview, screens, onView)
+                Screens(market, preview, screens, onView)
             } else {
                 preview?.let {
                     val ratio = it.width.toFloat() / it.height
@@ -243,7 +236,7 @@ internal fun Detail(
                             val program by produceState<Program?>(null, e.sha256) { value = market.wallpaperToPlay(e) }
                             LiveWallpaper(engine, program, shape, covered = viewing) { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
                         } else {
-                            Image(it, null, shape, contentScale = ContentScale.Fit)
+                            Image(it, null, shape.tileFrame(market, e, theme), contentScale = ContentScale.Fit)
                         }
                     }
                 }

@@ -165,25 +165,25 @@ a device with a release build before changing one.
   installed and what has updates from `derivedStateOf`. Asking
   `installedVersion` for each entry while composing checks files on disk with
   every key typed in the search.
-- **A store widget's preview drawn on the phone** (`StoreDrawings`,
-  `ui/store/StoreDrawer.kt`): an entry whose catalog line has `previewData`
-  (the folder's `preview.json`: the tile's size in dp and what the widget's
-  sources and states held) is compiled and drawn once from those values, in the
-  user's colors, and saved as a PNG in `cacheDir/store-drawn`. Such a
-  `WidgetInstance` fetches and runs nothing. The cards only ever show pictures:
-  real widgets in the scrolling grid dropped 4% of the frames on a Pixel 9a,
-  pictures none. One widget is drawn at a time, off screen, and only while the
-  grid rests. Anything that fails, a Terminal or Browser widget, and every
-  entry without `previewData` shows the store's own picture as before.
-  `preview.json` can hold the widget's other screens too (`"screens"`, each
-  with only the values that changed since the tile), which the detail page
-  draws the same way. A debug build records the file: writing
-  `.check/<file>.record` with the lines of `screens.txt` makes
-  `WidgetPreviews.record()` draw every screen live and again from the recorded
-  values into `.preview/record/`, next to `<file>.json`, so the two can be
-  compared before the file goes to the store. `.check/<file>.phone` gives that
-  widget made-up phone data (`SamplePhone`: location, notifications, apps and
-  so on) instead of the phone's own, because the recording is published.
+- **A store picture in the user's colors** (`ThemedPng` in owl, `Market.picture`):
+  the store has one `themed.png` beside each set of per-theme pictures
+  (`previews/`, `screens/<n>/`), listed in the catalog as the theme `themed`,
+  and where one picture can't follow dark and light themes alike a
+  `themed-light.png` for the light ones (Android draws dark text on light with
+  thinner edges). It
+  is an ordinary 256-color PNG drawn in tokyo-night whose `owLt` chunk says what
+  each entry of the color table is made of: a fixed color plus shares of named
+  theme colors. The launcher works the table out again from the user's palette
+  (`ThemePalette.storePictureColor` has the names) and hands the bytes to
+  Android's decoder; the pixels stay as they are. The store's `tools/themed.py`
+  fits the shares from the per-theme pictures; where those show something
+  else from theme to theme (a clock a minute on) the picture shows what
+  tokyo-night's does. Every launcher from before 2.6.0 shows the per-theme
+  pictures. A picture that names a color this launcher doesn't know is shown as
+  the store drew it. `themed.py` also cuts the tile's border line off a
+  widget's picture and marks it with an `owFr` chunk: scaled with the picture
+  the line is thick on a small tile and thin on a large one, so the store's
+  cards draw it themselves (`Modifier.tileFrame`).
 - **The store's grid** (`StoreFilter`, `ui/store/StoreList.kt`) prefetches
   with `LazyGridPrefetchStrategy()`, not Compose's default cache window. The
   cache window composes the cards around the visible ones again inside the

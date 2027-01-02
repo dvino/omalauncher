@@ -72,6 +72,7 @@ class Builtin(
 
 object Builtins {
     const val MAX_LIST = 1000
+    const val COLOR_THE_THEME_LACKS = 0xff888888.toInt()
 
     val theme =
         setOf(
@@ -133,7 +134,7 @@ object Builtins {
     ): Col? =
         when (v) {
             is Col -> v
-            is Str -> if (v.v.startsWith("#")) parseHex(v.v)?.let { Col(null, it) } else if (v.v in theme) Col(v.v, 0xff888888.toInt()) else null
+            is Str -> if (v.v.startsWith("#")) parseHex(v.v)?.let { Col(null, it) } else if (v.v in theme) Col(v.v, COLOR_THE_THEME_LACKS) else null
             else -> null
         }
 

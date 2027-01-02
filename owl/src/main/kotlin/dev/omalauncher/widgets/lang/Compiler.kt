@@ -1877,7 +1877,7 @@ class Compiler private constructor(
             null -> {}
         }
         Builtins.constants[e.name]?.let { return Ev.of(it) }
-        if (e.name in Builtins.theme) return Ev.of(Col(e.name, 0xff888888.toInt()))
+        if (e.name in Builtins.theme) return Ev.of(Col(e.name, Builtins.COLOR_THE_THEME_LACKS))
         if (e.name == "time") {
             animated = true
             return Ev(null, { env -> Num(env.host.time()) }, Fast { env -> env.host.time() })

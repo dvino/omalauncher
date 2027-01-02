@@ -2,7 +2,7 @@
 # Renders every widget, face, app, panel and animated wallpaper in the widget store in every bundled Omarchy theme, for the
 # store's per-theme previews: widgets/<author>/<name>/previews/<theme>.webp (apps/... for an app, whose picture is its view
 # at the phone's size, faces/... for a face, the whole page, panels/... for a panel, open over the theme's background, wallpapers/... for a wallpaper),
-# plus preview.png in the default theme for launchers that don't know about themes.
+# plus preview.png in the default theme for launchers that don't know about themes, and themed.png beside each set of theme pictures: one picture whose color table follows any theme, with a themed-light.png where light themes need their own (the store's tools/themed.py, needs uv).
 #
 # An app with a screens.txt beside it is drawn on several screens: one line per screen, the
 # states to set first (`view = "watch"; openId = ""`), each starting from the screen before;
@@ -107,6 +107,14 @@ webp() {
     [ "$(wc -c < "$out")" -le 102400 ] && return 0
   done
   echo "  $(basename "$out") is over 100 KB even at quality 40" >&2
+}
+
+themed() {
+  if ! command -v uv >/dev/null; then
+    echo "  no uv: no themed.png in $1" >&2
+    return 0
+  fi
+  uv run -q --with numpy --with pillow "$STORE/tools/themed.py" build "$1" >/dev/null || true
 }
 
 LINUX=0
@@ -253,6 +261,7 @@ draw_page() {
     adb exec-out cat "$APP/.preview/themes/$theme/$pname.png" > "$WORK/png/$theme.$n.png"
     webp "$WORK/png/$theme.$n.png" "$dir/screens/$n/$theme.webp" -resize 540 0
   done
+  themed "$dir/screens/$n"
   adb shell "rm -f $APP/$pname; rm -rf $APP/.preview/themes"
 }
 
@@ -315,6 +324,8 @@ for dir in "${dirs[@]}"; do
     done
   done
   small_png "$WORK/png/$DEFAULT_THEME.png" "$dir/preview.png"
+  themed "$dir/previews"
+  for ((n = 2; n <= screens; n++)); do themed "$dir/screens/$n"; done
   adb shell "rm -f $APP/$name"
   : > "$WORK/empty.txt"
   pages=1

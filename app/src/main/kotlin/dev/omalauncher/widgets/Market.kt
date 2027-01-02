@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
 import androidx.annotation.StringRes
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -15,19 +16,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import dev.omalauncher.R
 import dev.omalauncher.net.httpGet
+import dev.omalauncher.theme.Palette
+import dev.omalauncher.theme.ThemePalette
 import dev.omalauncher.graphics.decodeImageIcon
 import dev.omalauncher.graphics.decodeSampled
 import dev.omalauncher.graphics.decodeSvgIcon
 import dev.omalauncher.upgrade.Versioned
 import dev.omalauncher.upgrade.mapEntries
 import dev.omalauncher.upgrade.strings
+import dev.omalauncher.widgets.lang.Builtins
 import dev.omalauncher.widgets.lang.Compiler
 import dev.omalauncher.widgets.lang.OwlKind
 import dev.omalauncher.widgets.lang.Program
 import dev.omalauncher.widgets.market.Catalog
 import dev.omalauncher.widgets.market.CatalogEntry
+import dev.omalauncher.widgets.market.ThemedPng
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -83,7 +89,6 @@ internal fun reviewedWallpaper(
 class Market(
     private val engine: WidgetEngine,
     val kind: OwlKind,
-    val drawings: StoreDrawings? = null,
 ) {
     companion object {
         const val REPO = "SimonSchubert/omarchy-widgets"
@@ -306,54 +311,50 @@ class Market(
     suspend fun preview(
         e: CatalogEntry,
         theme: String?,
-        look: String? = null,
-    ): ImageBitmap? = drawn(e, look, "") { BitmapFactory.decodeByteArray(it, 0, it.size) } ?: e.previewFor(theme)?.let { image(it) }
+    ): ImageBitmap? = e.previewFor(theme, Palette.isLight)?.let { image(it) }
 
-    fun drawnLook(
+    private val themedPictures by derivedStateOf { entries.flatMapTo(HashSet()) { it.themedPictures } }
+
+    fun shownAs(path: String): String = shownAs(path, Palette.current)
+
+    private fun shownAs(
+        path: String,
+        palette: ThemePalette,
+    ) = if (path in themedPictures) "$path@${palette.named.hashCode()}" else path
+
+    private val picturesWithoutFrame = ConcurrentHashMap.newKeySet<String>()
+
+    fun previewLacksFrame(
         e: CatalogEntry,
-        look: String,
-    ): String? = look.takeIf { drawings?.draws(e) == true }
+        theme: String?,
+    ) = e.previewFor(theme, Palette.isLight) in picturesWithoutFrame
 
-    fun drawnScreens(e: CatalogEntry): Int = e.previewData?.screens?.takeIf { drawings?.draws(e, it) == true } ?: 0
-
-    suspend fun drawnScreen(
-        e: CatalogEntry,
-        screen: Int,
-        look: String,
-        minHeight: Int? = null,
-    ): ImageBitmap? =
-        drawn(e, look, minHeight?.let { "#h$it" }.orEmpty(), screen) { b ->
-            if (minHeight == null) BitmapFactory.decodeByteArray(b, 0, b.size) else decodeSampled(b, 1, minHeight)
-        }
-
-    private suspend fun drawn(
-        e: CatalogEntry,
-        look: String?,
-        shape: String,
-        shot: Int = 0,
-        decode: (ByteArray) -> Bitmap?,
-    ): ImageBitmap? {
-        val drawings = drawings ?: return null
-        if (look == null || !drawings.draws(e, shot)) return null
-        val key = "drawn/${drawings.fileOf(e, look, shot).name}$shape"
-        previews.decoded(key)?.let { return it }
-        val file = drawings.picture(e, look, shot) ?: return null
-        return withContext(Dispatchers.IO) { runCatching { decode(file.readBytes())?.asImageBitmap() }.getOrNull()?.also { previews.decoded(key, it) } }
+    private fun picture(
+        path: String,
+        palette: ThemePalette,
+    ): ByteArray? {
+        val fetched = bytes(path) ?: return null
+        if (path !in themedPictures) return fetched
+        if (ThemedPng.frameCut(fetched)) picturesWithoutFrame += path
+        return ThemedPng.recolored(fetched) { name ->
+            palette.storePictureColor(name)?.toArgb() ?: Builtins.COLOR_THE_THEME_LACKS.takeIf { name in Builtins.theme }
+        } ?: fetched
     }
 
     fun decodedImage(
         path: String,
         minHeight: Int? = null,
-    ): ImageBitmap? = previews.decoded(imageKey(path, minHeight))
+    ): ImageBitmap? = previews.decoded(imageKey(path, minHeight, Palette.current))
 
     suspend fun image(
         path: String,
         minHeight: Int? = null,
     ): ImageBitmap? {
-        val key = imageKey(path, minHeight)
+        val palette = Palette.current
+        val key = imageKey(path, minHeight, palette)
         previews.decoded(key)?.let { return it }
         return withContext(Dispatchers.IO) {
-            bytes(path)
+            picture(path, palette)
                 ?.let { b ->
                     runCatching { (if (minHeight == null) BitmapFactory.decodeByteArray(b, 0, b.size) else decodeSampled(b, 1, minHeight))?.asImageBitmap() }.getOrNull()
                 }
@@ -371,7 +372,8 @@ class Market(
     private fun imageKey(
         path: String,
         minHeight: Int?,
-    ) = if (minHeight == null) path else "$path#h$minHeight"
+        palette: ThemePalette,
+    ) = shownAs(path, palette) + if (minHeight == null) "" else "#h$minHeight"
 
     suspend fun thumbnail(
         e: CatalogEntry,
@@ -379,14 +381,13 @@ class Market(
         width: Int,
         height: Int,
         top: Float?,
-        look: String? = null,
     ): ImageBitmap? {
-        if (top == null) drawn(e, look, "#$width:$height") { decodeThumbnail(it, width, height, null) }?.let { return it }
-        val path = e.previewFor(theme) ?: return null
-        val key = "$path#$width:$height:$top"
+        val palette = Palette.current
+        val path = e.previewFor(theme, palette.isLight) ?: return null
+        val key = "${shownAs(path, palette)}#$width:$height:$top"
         previews.decoded(key)?.let { return it }
         return withContext(Dispatchers.IO) {
-            bytes(path)
+            picture(path, palette)
                 ?.let { runCatching { decodeThumbnail(it, width, height, top)?.asImageBitmap() }.getOrNull() }
                 ?.also { previews.decoded(key, it) }
         }
