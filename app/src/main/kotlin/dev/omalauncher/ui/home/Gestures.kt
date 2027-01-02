@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.home
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.content.Context
@@ -21,8 +22,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
@@ -291,6 +295,19 @@ internal fun Modifier.homeSwipe(
             drag.kind = HomeDrag.Undecided
         },
     )
+}
+
+@Composable
+internal fun Modifier.homeMenuOnHold(state: LauncherState): Modifier {
+    val haptics = LocalHapticFeedback.current
+    return pointerInput(state) {
+        detectTapGestures(
+            onLongPress = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                state.homeMenuOpen = true
+            },
+        )
+    }
 }
 
 @Composable
