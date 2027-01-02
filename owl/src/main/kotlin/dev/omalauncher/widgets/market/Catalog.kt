@@ -44,13 +44,32 @@ data class CatalogEntry(
     /** Launchers from before this field show [elo] and [stars], which stay Claude's. */
     val ratings: Map<String, Int> = emptyMap(),
     val goesWith: List<EntryRef> = emptyList(),
-    val previewData: PreviewRef? = null,
 ) {
     val files get() = listOf(FacePage(path, sha256)) + pages
 
-    fun previewFor(theme: String?) = themePreviews[theme] ?: preview
+    fun previewFor(
+        theme: String?,
+        light: Boolean = false,
+    ) = themedPreview(light) ?: themePreviews[theme] ?: preview
 
-    fun screensFor(theme: String?) = screens[theme] ?: screens[Catalog.DEFAULT_THEME].orEmpty()
+    fun screensFor(
+        theme: String?,
+        light: Boolean = false,
+    ): List<String> {
+        val drawn = screens[theme] ?: screens[Catalog.DEFAULT_THEME].orEmpty()
+        return themedScreens(light).takeIf { it.isNotEmpty() && it.size == drawn.size } ?: drawn
+    }
+
+    private fun themedPreview(light: Boolean) = themePreviews[ThemedPng.LIGHT_THEME].takeIf { light } ?: themePreviews[ThemedPng.THEME]
+
+    private fun themedScreens(light: Boolean): List<String> {
+        val any = screens[ThemedPng.THEME].orEmpty()
+        val forLight = screens[ThemedPng.LIGHT_THEME].orEmpty().associateBy { it.substringBeforeLast('/') }
+        return if (light) any.map { forLight[it.substringBeforeLast('/')] ?: it } else any
+    }
+
+    val themedPictures get() =
+        listOf(ThemedPng.THEME, ThemedPng.LIGHT_THEME).flatMap { listOfNotNull(themePreviews[it]) + screens[it].orEmpty() }
 
     val supported get() = owl <= Compiler.LEVEL
 
@@ -76,12 +95,6 @@ data class EntryRef(
 data class FacePage(
     val path: String,
     val sha256: String,
-)
-
-data class PreviewRef(
-    val path: String,
-    val sha256: String,
-    val screens: Int = 0,
 )
 
 private val NO_LINUX = listOf("http GET ", "http POST ", "browser GET ", "image GET ", "sound GET ", "font GET ", Compiler.IF_LINUX)
@@ -174,10 +187,6 @@ object Catalog {
             goesWith =
                 (f["with"] as? Lst)?.items.orEmpty().mapNotNull { v -> (v as? Str)?.v?.let(EntryRef::of) }
                     .filter { it.id.substringBefore('/') == author },
-            previewData =
-                (f["previewData"] as? Obj)?.fields?.let { d ->
-                    PreviewRef((d["path"] as? Str)?.v ?: return@let null, (d["sha256"] as? Str)?.v ?: return@let null, d["screens"]?.num()?.toInt()?.coerceAtLeast(0) ?: 0)
-                },
         )
     }
 
@@ -304,7 +313,6 @@ object Catalog {
                 sb.append("\n      ]")
             }
             if (e.goesWith.isNotEmpty()) sb.append(",\n      \"with\": [${e.goesWith.joinToString(", ") { q(it.folder) }}]")
-            e.previewData?.let { sb.append(",\n      \"previewData\": {\"path\": ${q(it.path)}, \"sha256\": ${q(it.sha256)}${if (it.screens > 0) ", \"screens\": ${it.screens}" else ""}}") }
             sb.append("\n    }")
         }
         sb.append("\n  ]\n}\n")

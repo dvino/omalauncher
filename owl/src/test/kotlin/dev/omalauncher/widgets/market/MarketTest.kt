@@ -3,7 +3,6 @@ package dev.omalauncher.widgets.market
 import dev.omalauncher.widgets.lang.ANDROID
 import dev.omalauncher.widgets.lang.Compiler
 import dev.omalauncher.widgets.lang.OwlKind
-import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.lang.WidgetError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,6 +25,29 @@ class MarketTest {
 
     private fun listed(commands: List<String>) =
         CatalogEntry("a/b", "b", "a", "1.0", "", "MIT", "widgets/a/b/widget.owl", "", null, emptyMap(), commands, null)
+
+    @Test fun aThemedPictureGoesBeforeTheOnesDrawnPerTheme() {
+        val drawn = listed(emptyList()).copy(preview = "p.png", themePreviews = mapOf("nord" to "nord.webp"), screens = mapOf("nord" to listOf("2.webp", "3.webp")))
+        assertEquals("nord.webp", drawn.previewFor("nord"))
+        assertEquals("p.png", drawn.previewFor("gruvbox"))
+        val themed = drawn.copy(themePreviews = drawn.themePreviews + ("themed" to "t.png"), screens = drawn.screens + ("themed" to listOf("2.png", "3.png")))
+        assertEquals("t.png", themed.previewFor("nord"))
+        assertEquals(listOf("2.png", "3.png"), themed.screensFor("nord"))
+        assertEquals(listOf("t.png", "2.png", "3.png"), themed.themedPictures)
+        val partly = themed.copy(screens = drawn.screens + ("themed" to listOf("3.png")))
+        assertEquals(listOf("2.webp", "3.webp"), partly.screensFor("nord"))
+    }
+
+    @Test fun aLightThemeGetsThePictureMadeForLightOnesWhereThereIsOne() {
+        val screens = mapOf("nord" to listOf("s/2/nord.webp", "s/3/nord.webp"), "themed" to listOf("s/2/themed.png", "s/3/themed.png"), "themed-light" to listOf("s/3/themed-light.png"))
+        val e = listed(emptyList()).copy(preview = "p.png", themePreviews = mapOf("themed" to "t.png", "themed-light" to "l.png"), screens = screens)
+        assertEquals("t.png", e.previewFor("nord"))
+        assertEquals("l.png", e.previewFor("nord", light = true))
+        assertEquals(listOf("s/2/themed.png", "s/3/themed-light.png"), e.screensFor("nord", light = true))
+        assertEquals(listOf("s/2/themed.png", "s/3/themed.png"), e.screensFor("nord"))
+        assertEquals(setOf("t.png", "l.png", "s/2/themed.png", "s/3/themed.png", "s/3/themed-light.png"), e.themedPictures.toSet())
+        assertEquals("t.png", e.copy(themePreviews = mapOf("themed" to "t.png")).previewFor("nord", light = true))
+    }
 
     @Test fun readingThePhoneNeedsNoLinux() {
         for (source in ANDROID) {
@@ -202,46 +224,6 @@ class MarketTest {
         assertEquals(listOf(e), parsed)
         val empty = Catalog.write(listOf(e), "2026-09-30T00:00:00Z").replace("\"pacman\": [\"coreutils\"]", "\"pacman\": []")
         assertEquals(emptyMap<String, List<String>>(), Catalog.parse(empty).single().requires)
-    }
-
-    @Test fun previewDataRoundTripsAndOlderCatalogsHaveNone() {
-        val e = Review("widgets/simon/disk/widget.owl", good).entry("widgets/simon/disk/preview.png")
-        assertEquals(null, Catalog.parse(Catalog.write(listOf(e), "2026-09-30T00:00:00Z")).single().previewData)
-        val drawn = e.copy(previewData = PreviewRef("widgets/simon/disk/preview.json", "ab12"))
-        assertEquals(drawn, Catalog.parse(Catalog.write(listOf(drawn), "2026-09-30T00:00:00Z")).single())
-        val screens = e.copy(previewData = PreviewRef("widgets/simon/disk/preview.json", "ab12", screens = 2))
-        assertEquals(screens, Catalog.parse(Catalog.write(listOf(screens), "2026-09-30T00:00:00Z")).single())
-    }
-
-    @Test fun previewDataNeedsASizeAndValues() {
-        val p = Review("widgets/simon/disk/widget.owl", good).program!!
-        val data = PreviewData.parse("{\"dp\": [399.2, 210.7], \"values\": {\"df\": \"12G\"}}")
-        assertEquals(399.2, data.tile.widthDp, 0.0)
-        assertEquals(210.7, data.tile.heightDp, 0.0)
-        assertEquals(setOf("df"), data.tile.recorded.keys)
-        assertEquals(emptyList<PreviewData.Shot>(), data.screens)
-        assertEquals(null, PreviewData.problem("{\"dp\": [399, 211], \"values\": {}}", p))
-        assertTrue(PreviewData.problem("{\"values\": {}}", p)!!.contains("\"dp\": [width, height]"))
-        assertTrue(PreviewData.problem("{\"dp\": [399, 9000], \"values\": {}}", p)!!.contains("\"dp\": [width, height]"))
-        assertTrue(PreviewData.problem("{\"dp\": [399, 211]}", p)!!.contains("\"values\""))
-        assertTrue(PreviewData.problem("[1]", p)!!.contains("isn't a JSON object"))
-        assertTrue(PreviewData.problem("{\"dp\": [399, 211], \"values\": {\"a\": \"${"x".repeat(PreviewData.MAX_BYTES)}\"}}", p)!!.contains("KB"))
-        assertTrue(PreviewData.problem("{\"dp\": [399, 211], \"values\": {}, \"screens\": [{\"values\": {}}]}", p)!!.contains("screen 2 needs its size"))
-        val terminal = Compiler.compile("widget \"t\" {\n meta { owl: 21 }\n Terminal { }\n}")
-        assertTrue(PreviewData.problem("{\"dp\": [399, 211], \"values\": {}}", terminal)!!.contains("keeps its preview.png"))
-    }
-
-    @Test fun aScreenOfPreviewDataHoldsOnlyWhatChangedSinceTheTile() {
-        val tile = PreviewData.Shot(200.0, 100.0, false, mapOf("df" to Str("12G"), "view" to Str("list")))
-        val screen = PreviewData.Shot(411.0, 900.0, true, mapOf("df" to Str("12G"), "view" to Str("settings")))
-        val text = PreviewData.write(tile, listOf(screen))!!
-        assertEquals("{\"dp\":[200.0,100.0],\"values\":{\"df\":\"12G\",\"view\":\"list\"},\"screens\":[{\"dp\":[411.0,900.0],\"screen\":true,\"values\":{\"view\":\"settings\"}}]}\n", text)
-        val read = PreviewData.parse(text)
-        assertEquals(tile.recorded, read.shot(0)!!.recorded)
-        assertEquals(screen.recorded, read.shot(1)!!.recorded)
-        assertTrue(read.shot(1)!!.wholeScreen)
-        assertEquals(false, read.tile.wholeScreen)
-        assertEquals(null, read.shot(2))
     }
 
     @Test fun themedPreviewsRoundTripAndFallBack() {

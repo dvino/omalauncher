@@ -76,6 +76,22 @@ class ThemePalette(
     val border = color("muted", 0xFF414868)
     val red = readable(color("red", 0xFFF7768E), surface, foreground)
     val green = readable(color("green", 0xFF9ECE6A), surface, foreground)
+
+    fun storePictureColor(name: String): Color? =
+        when (name) {
+            "background" -> background
+            "foreground" -> foreground
+            "accent" -> themeAccent
+            "muted" -> border
+            "lighter_background" -> surface
+            "widget_muted" -> themeMuted
+            "ui_accent" -> accent
+            "ui_muted" -> muted
+            "ui_subtle" -> subtle
+            "ui_red" -> red
+            "ui_green" -> green
+            else -> named[name]
+        }
 }
 
 /** The defaults above match Tokyo Night. */
