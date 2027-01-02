@@ -46,22 +46,23 @@ widget "bluetooth-battery" {
     align: center
     justify: center
     gap: 3
-    opacity: live ? 1 : 0.5
     Row {
       fill: width
       align: center
       gap: 0
-      Box { weight: 1; align: center; Image { src: budHL; width: 34; height: 22; fit: contain; tint: colL } }
-      Box { weight: 1; align: center; Image { src: iconCase; width: 36; height: 26; fit: contain; tint: colC } }
-      Box { weight: 1; align: center; Image { src: budHR; width: 34; height: 22; fit: contain; tint: colR } }
+      Box { weight: 1; align: center; Image { src: budHL; width: 34; height: 22; fit: contain; tint: live ? colL : "#555555" } }
+      Box { weight: 1; align: center; Image { src: iconCase; width: 36; height: 26; fit: contain; tint: live ? colC : "#555555" } }
+      Box { weight: 1; align: center; Image { src: budHR; width: 34; height: 22; fit: contain; tint: live ? colR : "#555555" } }
     }
-    Row {
-      fill: width
-      align: center
-      gap: 0
-      Text { text: leftB == null ? "–" : "${lvlL}%"; weight: 1; align: center; fontSize: 16; fontWeight: 700; color: txtL; maxLines: 1 }
-      Text { text: caseB == null ? "–" : "${lvlC}%"; weight: 1; align: center; fontSize: 16; fontWeight: 700; color: txtC; maxLines: 1 }
-      Text { text: rightB == null ? "–" : "${lvlR}%"; weight: 1; align: center; fontSize: 16; fontWeight: 700; color: txtR; maxLines: 1 }
+    if live {
+      Row {
+        fill: width
+        align: center
+        gap: 0
+        Text { text: leftB == null ? "–" : "${lvlL}%"; weight: 1; align: center; fontSize: 16; fontWeight: 700; color: txtL; maxLines: 1 }
+        Text { text: caseB == null ? "–" : "${lvlC}%"; weight: 1; align: center; fontSize: 16; fontWeight: 700; color: txtC; maxLines: 1 }
+        Text { text: rightB == null ? "–" : "${lvlR}%"; weight: 1; align: center; fontSize: 16; fontWeight: 700; color: txtR; maxLines: 1 }
+      }
     }
   }
 }

@@ -5,7 +5,7 @@
 ## Содержимое
 
 - `widgets/` — все активные `.owl`-файлы из `~/.config/omalauncher/widgets/`:
-  - `bluetooth-battery.owl` — заряд L / кейс / R наушников Soundcore Liberty 5 Pro (источник `android.earbuds`, крупный кейс в центре, развёрнутые наушники по краям, проценты снизу).
+  - `bluetooth-battery.owl` — заряд L / кейс / R наушников Soundcore Liberty 5 Pro (источник `android.earbuds`, крупный кейс в центре, развёрнутые наушники по краям, проценты снизу; при отключении — тускло-серые иконки по центру без процентов).
   - `bluetooth-battery-stock-original.owl` — оригинальный системный виджет Bluetooth Battery на случай отката.
   - `yandex-weather.owl`, `month-calendar.owl` и остальные используемые панели/полосы.
 - `home/layout.toml` — раскладка домашнего экрана (`bluetooth-battery.owl` стоит `x=0, y=3, w=3, h=1`).
