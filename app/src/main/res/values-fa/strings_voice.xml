@@ -96,7 +96,6 @@
     <string name="voice_retrying">تلاش دوباره: ⁨%1$s⁩</string>
     <!-- The voice settings: the chip in the top row and the dialog it opens. -->
     <string name="voice_voice">صدا</string>
-    <string name="voice_language">زبان</string>
     <!-- The language picked in the launcher, which Voice uses unless another is picked; %1$s is its name. -->
     <string name="voice_language_launcher">پیش‌فرض (⁨%1$s⁩)</string>
     <string name="voice_default">پیش‌فرض</string>
@@ -111,18 +110,14 @@
     <string name="voice_recognition">تشخیص گفتار</string>
     <!-- Which recognizer listens: the phone's own (usually Google's), as opposed to Parakeet. -->
     <string name="voice_recognition_phone">تشخیص گفتار تلفن</string>
-    <string name="voice_recognition_tinyasr">\u200fTinyASR، در همین تلفن</string>
-    <string name="voice_tinyasr_about">\u200fTinyASR گفتار را در خود همین تلفن تشخیص می‌دهد: آفلاین، بدون بوق و با مصرف کم حافظه. حجم بارگیری برای یک زبان: ⁨%1$s⁩.</string>
-    <string name="voice_tinyasr_delete">حذف TinyASR · ⁨%1$s⁩</string>
-    <string name="voice_recognition_parakeet">\u200fParakeet، در همین تلفن</string>
-    <string name="voice_parakeet_about">\u200fParakeet گفتار را در خود همین تلفن تشخیص می‌دهد: آفلاین، بدون بوق، به 25 زبان اروپایی. حجم بارگیری: ⁨%1$s⁩.</string>
+    <string name="voice_tinyasr_short">آفلاین، بدون بوق و با مصرف کم حافظه</string>
+    <string name="voice_parakeet_short">آفلاین، بدون بوق، به 25 زبان اروپایی</string>
     <string name="voice_parakeet_download">بارگیری</string>
     <string name="voice_parakeet_mobile_data">با داده تلفن همراه وصل هستید</string>
     <!-- Download progress: %1$s and %2$s are sizes, like 312 MB of 670 MB. -->
     <string name="voice_parakeet_progress">⁨%1$s⁩ از ⁨%2$s⁩</string>
     <string name="voice_parakeet_checking">در حال بررسی فایل بارگیری‌شده…</string>
     <string name="voice_parakeet_cancel">لغو</string>
-    <string name="voice_parakeet_delete">حذف Parakeet · ⁨%1$s⁩</string>
     <string name="voice_parakeet_failed">بارگیری متوقف شد: ⁨%1$s⁩</string>
     <string name="voice_parakeet_space">فضای کافی نیست: ⁨%1$s⁩ دیگر لازم است</string>
     <string name="voice_parakeet_damaged">فایل بارگیری‌شده خراب بود؛ دوباره تلاش کنید</string>
@@ -131,9 +126,7 @@
     <!-- Reading aloud in the voice settings: the phone's text-to-speech, or Supertonic, downloaded on request. -->
     <string name="voice_reading">خواندن با صدای بلند</string>
     <string name="voice_reading_phone">تبدیل متن به گفتار تلفن</string>
-    <string name="voice_reading_supertonic">\u200fSupertonic، در همین تلفن</string>
-    <string name="voice_supertonic_about">\u200fSupertonic جواب‌ها را در خود همین تلفن با صدای بلند می‌خواند: آفلاین، با صداهای طبیعی، به 31 زبان. حجم بارگیری: ⁨%1$s⁩.</string>
-    <string name="voice_supertonic_delete">حذف Supertonic · ⁨%1$s⁩</string>
+    <string name="voice_supertonic_short">آفلاین، با صداهای طبیعی، به 31 زبان</string>
     <!-- %1$s is a language name, like Chinese. -->
     <string name="voice_supertonic_language">\u200fSupertonic این زبان را نمی‌شناسد: ⁨%1$s⁩. به‌جایش تبدیل متن به گفتار تلفن می‌خواند.</string>
     <!-- Supertonic's voices, numbered: female 1 to 5, male 1 to 5. -->
@@ -171,16 +164,17 @@
     <string name="screen_ask_no">نه</string>
     <string name="screen_ask_allow">اجازه</string>
     <string name="screen_ask_always">همیشه</string>
+    <string name="voice_everywhere">همه‌جا</string>
     <string name="voice_home_bubble">حبابک در صفحه اصلی</string>
     <string name="voice_screen">صفحه</string>
     <string name="voice_screen_on">عامل می‌تواند صفحه را ببیند و از آن استفاده کند</string>
     <string name="voice_screen_off">عامل صفحه را نمی‌بیند</string>
-    <string name="voice_screen_why">\u200fandroid فقط از طریق سرویس دسترس‌پذیری به عامل اجازه دیدن صفحه را می‌دهد. سرویس omalauncher را در فهرستی که باز می‌شود روشن کنید: آن‌وقت عامل صفحه را می‌خواند و فقط در برنامه‌هایی که اجازه بدهید ضربه می‌زند و تایپ می‌کند. همین سرویس با دو ضربه صفحه را قفل می‌کند</string>
+    <string name="voice_screen_why">\u200fandroid فقط از طریق سرویس دسترس‌پذیری به عامل اجازه دیدن صفحه را می‌دهد. سرویس omalauncher را در فهرستی که باز می‌شود روشن کنید: آن‌وقت عامل صفحه را می‌خواند و فقط در برنامه‌هایی که اجازه بدهید ضربه می‌زند و تایپ می‌کند</string>
     <string name="voice_message_waits">پیامتان پس از پایان این کار به ⁨%1$s⁩ می‌رسد</string>
     <string name="voice_assistant">دستیار تلفن</string>
     <string name="voice_assistant_on">دکمه روشن/خاموش را نگه دارید یا از یکی از گوشه‌های پایین به داخل بکشید تا در هر برنامه‌ای که هستید با عامل صحبت کنید</string>
     <string name="voice_assistant_off">⁨%1$s⁩ را به‌عنوان برنامه دستیار دیجیتال انتخاب کنید. بعد دکمه روشن/خاموش را نگه دارید یا از یکی از گوشه‌های پایین به داخل بکشید تا در هر برنامه‌ای که هستید با عامل صحبت کنید</string>
-    <string name="voice_assistant_texts">\u200fandroid به دستیار خود دسترسی به پیامک‌ها و سابقه تماس‌های شما را هم می‌دهد. ابزارک‌ها تا وقتی اجازه ندهید نمی‌توانند از آن‌ها استفاده کنند</string>
+    <string name="voice_assistant_texts">\u200fandroid به دستیار خود دسترسی به پیامک‌ها و سابقه تماس‌های شما را هم می‌دهد</string>
     <string name="voice_no_tts">این تلفن تبدیل متن به گفتار ندارد: جواب‌ها با صدای بلند خوانده نمی‌شوند</string>
     <string name="voice_cant_read_aloud">جواب با صدای بلند خوانده نشد؛ آیا صدایی برای زبان آن نصب است؟</string>
 </resources>

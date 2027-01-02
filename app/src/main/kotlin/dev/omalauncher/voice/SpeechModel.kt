@@ -1,7 +1,6 @@
 package dev.omalauncher.voice
 
 import android.content.Context
-import androidx.annotation.StringRes
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
@@ -12,8 +11,7 @@ import java.util.Locale
 internal interface SpeechModel {
     val files: ModelFiles
 
-    @get:StringRes
-    val title: Int
+    val name: String
 
     fun config(context: Context): OfflineRecognizerConfig
 

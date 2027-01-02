@@ -1,7 +1,6 @@
 package dev.omalauncher.voice
 
 import android.content.Context
-import dev.omalauncher.R
 import dev.omalauncher.voice.ModelFiles.Part
 import java.io.File
 import java.util.Locale
@@ -23,7 +22,7 @@ internal object ParakeetModel : SpeechModel {
 
     override val files = ModelFiles("parakeet", "speech", PARTS, switch) { OwnSpeech.pick(it, this) }
 
-    override val title = R.string.voice_recognition_parakeet
+    override val name = "Parakeet"
 
     /** Parakeet TDT 0.6B v3's languages; it tells them apart itself. */
     private val LANGUAGES = setOf("bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it", "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk")

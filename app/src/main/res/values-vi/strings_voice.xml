@@ -95,7 +95,6 @@
     <string name="voice_retrying">đang thử lại: %1$s</string>
     <!-- The voice settings: the chip in the top row and the dialog it opens. -->
     <string name="voice_voice">giọng đọc</string>
-    <string name="voice_language">ngôn ngữ</string>
     <!-- The language picked in the launcher, which Voice uses unless another is picked; %1$s is its name. -->
     <string name="voice_language_launcher">mặc định (%1$s)</string>
     <string name="voice_default">mặc định</string>
@@ -110,18 +109,14 @@
     <string name="voice_recognition">nhận dạng giọng nói</string>
     <!-- Which recognizer listens: the phone's own (usually Google's), as opposed to Parakeet. -->
     <string name="voice_recognition_phone">của điện thoại</string>
-    <string name="voice_recognition_tinyasr">TinyASR, trên điện thoại này</string>
-    <string name="voice_tinyasr_about">TinyASR nhận dạng giọng nói ngay trên điện thoại này: không cần mạng, không có tiếng bíp và tốn ít bộ nhớ. Dung lượng tải xuống cho một ngôn ngữ là %1$s.</string>
-    <string name="voice_tinyasr_delete">xóa TinyASR · %1$s</string>
-    <string name="voice_recognition_parakeet">Parakeet, trên điện thoại này</string>
-    <string name="voice_parakeet_about">Parakeet nhận dạng giọng nói ngay trên điện thoại này: không cần mạng, không có tiếng bíp, với 25 ngôn ngữ châu Âu. Dung lượng tải xuống %1$s.</string>
+    <string name="voice_tinyasr_short">không cần mạng, không có tiếng bíp và tốn ít bộ nhớ</string>
+    <string name="voice_parakeet_short">không cần mạng, không có tiếng bíp, với 25 ngôn ngữ châu Âu</string>
     <string name="voice_parakeet_download">tải xuống</string>
     <string name="voice_parakeet_mobile_data">bạn đang dùng dữ liệu di động</string>
     <!-- Download progress: %1$s and %2$s are sizes, like 312 MB of 670 MB. -->
     <string name="voice_parakeet_progress">%1$s / %2$s</string>
     <string name="voice_parakeet_checking">đang kiểm tra bản tải xuống…</string>
     <string name="voice_parakeet_cancel">hủy</string>
-    <string name="voice_parakeet_delete">xóa Parakeet · %1$s</string>
     <string name="voice_parakeet_failed">đã dừng tải xuống: %1$s</string>
     <string name="voice_parakeet_space">không đủ dung lượng: cần thêm %1$s</string>
     <string name="voice_parakeet_damaged">bản tải xuống bị hỏng; thử lại</string>
@@ -129,9 +124,7 @@
     <string name="voice_parakeet_language">Parakeet không hỗ trợ %1$s: trình nhận dạng của điện thoại sẽ nghe thay.</string>
     <string name="voice_reading">đọc to</string>
     <string name="voice_reading_phone">trình chuyển văn bản thành giọng nói của điện thoại</string>
-    <string name="voice_reading_supertonic">Supertonic, trên điện thoại này</string>
-    <string name="voice_supertonic_about">Supertonic đọc to câu trả lời ngay trên điện thoại này: không cần mạng, giọng đọc tự nhiên, với 31 ngôn ngữ. Dung lượng tải xuống %1$s.</string>
-    <string name="voice_supertonic_delete">xóa Supertonic · %1$s</string>
+    <string name="voice_supertonic_short">không cần mạng, giọng đọc tự nhiên, với 31 ngôn ngữ</string>
     <string name="voice_supertonic_language">Supertonic không hỗ trợ %1$s: trình chuyển văn bản thành giọng nói của điện thoại sẽ đọc thay.</string>
     <string name="voice_female">nữ %1$d</string>
     <string name="voice_male">nam %1$d</string>
@@ -164,16 +157,17 @@
     <string name="screen_ask_no">không</string>
     <string name="screen_ask_allow">cho phép</string>
     <string name="screen_ask_always">luôn luôn</string>
+    <string name="voice_everywhere">mọi nơi</string>
     <string name="voice_home_bubble">bong bóng trên màn hình chính</string>
     <string name="voice_screen">màn hình</string>
     <string name="voice_screen_on">tác nhân có thể xem và dùng màn hình</string>
     <string name="voice_screen_off">tác nhân không xem được màn hình</string>
-    <string name="voice_screen_why">android chỉ cho tác nhân xem màn hình qua một dịch vụ hỗ trợ tiếp cận. hãy bật dịch vụ của omalauncher trong danh sách sẽ mở ra: tác nhân sẽ đọc màn hình, và chỉ chạm, gõ trong các ứng dụng bạn cho phép. dịch vụ đó cũng khóa màn hình khi chạm hai lần</string>
+    <string name="voice_screen_why">android chỉ cho tác nhân xem màn hình qua một dịch vụ hỗ trợ tiếp cận. hãy bật dịch vụ của omalauncher trong danh sách sẽ mở ra: tác nhân sẽ đọc màn hình, và chỉ chạm, gõ trong các ứng dụng bạn cho phép</string>
     <string name="voice_message_waits">tin nhắn của bạn sẽ được gửi cho %1$s khi xong việc này</string>
     <string name="voice_assistant">trợ lý của điện thoại</string>
     <string name="voice_assistant_on">giữ nút nguồn hoặc vuốt vào từ một góc dưới để nói chuyện khi đang ở bất kỳ ứng dụng nào</string>
     <string name="voice_assistant_off">chọn %1$s làm ứng dụng trợ lý kỹ thuật số. sau đó giữ nút nguồn hoặc vuốt vào từ một góc dưới để nói chuyện khi đang ở bất kỳ ứng dụng nào</string>
-    <string name="voice_assistant_texts">android cũng cho trợ lý truy cập tin nhắn và nhật ký cuộc gọi của bạn. tiện ích vẫn không dùng được chúng cho đến khi bạn cho phép</string>
+    <string name="voice_assistant_texts">android cũng cho trợ lý truy cập tin nhắn và nhật ký cuộc gọi của bạn</string>
     <string name="voice_no_tts">điện thoại này không có trình chuyển văn bản thành giọng nói: câu trả lời không được đọc to</string>
     <string name="voice_cant_read_aloud">không đọc to được câu trả lời; đã cài giọng đọc cho ngôn ngữ đó chưa?</string>
 </resources>

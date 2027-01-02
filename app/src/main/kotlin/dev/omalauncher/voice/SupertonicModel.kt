@@ -6,6 +6,7 @@ import java.io.File
 
 internal object SupertonicModel {
     private const val HF = "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4"
+    const val NAME = "Supertonic"
     const val MODEL = "supertonic-3-tts-int8"
 
     private val PARTS =
