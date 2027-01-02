@@ -105,7 +105,7 @@ import dev.omalauncher.SettingsPage
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.apps.recentApps
 
-enum class PromptRequest { Type, Send, Listen, Release }
+enum class PromptRequest { Type, Listen, Release }
 
 val PromptBarHeight = 48.dp
 
@@ -206,7 +206,6 @@ internal fun PromptBar(
                 focus.requestFocus()
                 keyboard?.show()
             }
-            PromptRequest.Send -> send(text)
             PromptRequest.Listen -> tapMic()
             PromptRequest.Release -> {
                 focusManager.clearFocus()

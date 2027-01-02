@@ -643,7 +643,6 @@ class Compiler private constructor(
 
     private fun listCommand(
         e: Expr,
-        ev: Ev,
         s: Scope,
         what: String,
         prefix: String = "",
@@ -658,10 +657,7 @@ class Compiler private constructor(
                 .flatMap { shapes(it, s) ?: return built(prefix, what) }
                 .distinct()
                 .takeIf { it.size <= MAX_SHAPES && it.all(ShellWords::quotable) }
-        if (shapes == null) {
-            commands += "$prefix$what built from widget values"
-            return
-        }
+        if (shapes == null) return built(prefix, what)
         for (shape in shapes) {
             scripts += shape.replace(VALUE, "\"\$v\"").replace(NUMBER, "0")
             commands += prefix + shape
@@ -869,7 +865,7 @@ class Compiler private constructor(
             e is Expr.Call && e.name in setOf("cmd", "stream") -> {
                 if (e.args.size != 1 || e.named.isNotEmpty()) fail("${e.name}(\"command\") takes one command", e.pos)
                 val arg = whole { ex(e.args[0], root) }
-                listCommand(e.args[0], arg, root, "${e.name}(…)", listed)
+                listCommand(e.args[0], root, "${e.name}(…)", listed)
                 if (!d.optional) guest = true
                 Global.Source(d.name, e.name, arg, (every ?: 60.0).coerceAtLeast(1.0), d.json, timeout.coerceIn(1, 300), d.status, optional = d.optional)
             }
@@ -1244,7 +1240,7 @@ class Compiler private constructor(
             if (command == null) {
                 commands += "a terminal running the login shell"
             } else {
-                listCommand(body.props.first { it.name == "command" }.value, command, scope, "Terminal command")
+                listCommand(body.props.first { it.name == "command" }.value, scope, "Terminal command")
             }
             guest = true
         }
@@ -1420,7 +1416,7 @@ class Compiler private constructor(
                 if (call?.name == "run") {
                     if (call.args.size != 1 || call.named.isNotEmpty()) fail("run takes one command", call.pos)
                     val command = ex(call.args[0], scope)
-                    listCommand(call.args[0], command, scope, "run(…)")
+                    listCommand(call.args[0], scope, "run(…)")
                     guest = true
                     val run: (Env) -> Unit = { env -> env.host.runInto(command(env).toString(), slot) }
                     run
@@ -1543,7 +1539,7 @@ class Compiler private constructor(
                 if (call.name == "appAction") commands += PhoneAccess.AppAction.text + ((args[0].const as? Str)?.v ?: "any of its entries")
                 if (call.name == "ask") commands += (args[0].const as? Str)?.v?.let { PhoneAccess.AskAgent.text + it } ?: PhoneAccess.AskAgentBuilt.text
                 if (call.name in setOf("run", "terminal", "app")) {
-                    listCommand(call.args[0], args[0], scope, "${call.name}(…)")
+                    listCommand(call.args[0], scope, "${call.name}(…)")
                     if (call.name == "run") guest = true
                 }
                 val run: (Env) -> Unit = { env -> env.host.act(call.name, args.map { it(env) }) }

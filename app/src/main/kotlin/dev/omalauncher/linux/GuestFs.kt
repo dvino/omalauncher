@@ -124,7 +124,7 @@ class GuestFs(
                     isLink = isLink,
                     size = if (isDir) 0 else target?.length() ?: 0,
                     modified = target?.lastModified() ?: 0,
-                    children = if (isDir) target?.list()?.count { showHidden || !it.startsWith('.') } else null,
+                    children = if (isDir) target.list()?.count { showHidden || !it.startsWith('.') } else null,
                 )
             }.sortedWith(compareBy<GuestEntry>({ !it.isDir }, { it.name.lowercase() }))
     }

@@ -22,7 +22,6 @@
         <item quantity="other">%d fájl</item>
     </plurals>
     <string name="linux_log_retrying">%1$s; újrapróbálkozás (%2$d / %3$d)</string>
-    <string name="linux_log_step_failed">nem sikerült (%1$s): %2$s; próbáld újra a beállításokban</string>
     <string name="linux_log_agent_failed">nem sikerült telepíteni: %1$s; próbáld újra itt: beállítások › kódolóügynökök</string>
     <string name="linux_error_no_space">nincs elég hely: a Linuxhoz %1$s szabad hely kell, a telefonon %2$s van; szabadíts fel helyet, majd próbáld újra</string>
     <string name="linux_error_out_of_space">elfogyott a hely a telefonon; a Linuxhoz körülbelül %1$s szabad hely kell; szabadíts fel helyet, majd próbáld újra</string>

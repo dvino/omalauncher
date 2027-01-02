@@ -12,11 +12,11 @@ import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
 import dev.omalauncher.upgrade.Versioned
 import dev.omalauncher.upgrade.strings
+import dev.omalauncher.widgets.lang.sha256Hex
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
 
 private const val VERSION = 1
 private const val SETTLE_MILLIS = 1000L
@@ -73,7 +73,7 @@ internal class ShaderGuard(
         }
     }
 
-    private fun hash(code: String) = MessageDigest.getInstance("SHA-256").digest(code.toByteArray()).joinToString("") { "%02x".format(it) }
+    private fun hash(code: String) = sha256Hex(code.toByteArray())
 
     companion object {
         fun of(context: Context) =

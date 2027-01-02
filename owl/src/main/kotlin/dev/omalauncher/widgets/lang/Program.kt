@@ -126,6 +126,7 @@ class Env(
     val parent: Env?,
     val slots: Array<out Any?>,
 ) {
+    @Suppress("UNCHECKED_CAST")
     fun local(
         depth: Int,
         index: Int,
@@ -134,8 +135,8 @@ class Env(
         repeat(depth) { e = e.parent!! }
         return when (val s = e.slots[index]) {
             is Value -> s
-            is Ev -> s(e).also { @Suppress("UNCHECKED_CAST") (e.slots as Array<Any?>)[index] = it }
-            else -> @Suppress("UNCHECKED_CAST") (s as () -> Value)()
+            is Ev -> s(e).also { (e.slots as Array<Any?>)[index] = it }
+            else -> (s as () -> Value)()
         }
     }
 

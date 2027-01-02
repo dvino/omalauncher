@@ -456,7 +456,7 @@ fun HomeScreen(
                 if (offered != null) LauncherDirection { Column {
                     if (menu != null && offered.isNotEmpty()) {
                         MenuItems(emptyList(), { state.editing = null }, minWidth = 160.dp, itemPadding = 12.dp) {
-                            ShortcutRows(offered, menu, { state.editing = null }, TextSize.Item, rule = false)
+                            ShortcutRows(offered, menu, { state.editing = null }, TextSize.Item)
                         }
                         Spacer(Modifier.height(6.dp))
                     }

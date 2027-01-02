@@ -189,7 +189,7 @@ private fun index(args: List<String>): Int {
                 return@mapNotNull null
             }
             val added = firstCommit(repo, path)
-            r.entry(preview, themes, iconFile, pages).copy(screens = screens).copy(added = added, new = Catalog.isNew(added, today))
+            r.entry(preview, themes, iconFile, pages).copy(screens = screens, added = added, new = Catalog.isNew(added, today))
         }.toList().let { all ->
             val stars = Catalog.stars(all.mapNotNull { e -> elos[e.id]?.let { e.id to it } }.toMap())
             all.map { it.copy(elo = elos[it.id], stars = stars[it.id], ratings = Catalog.ratingsFor(it.id, models)) }

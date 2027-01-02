@@ -39,7 +39,6 @@ import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.appDetails
 import dev.omalauncher.ui.rememberAskPermission
 import dev.omalauncher.ui.rememberAskPermissions
-import dev.omalauncher.widgets.runtime.PhoneCalls
 import dev.omalauncher.widgets.runtime.VoipCalls
 
 private class Permission(

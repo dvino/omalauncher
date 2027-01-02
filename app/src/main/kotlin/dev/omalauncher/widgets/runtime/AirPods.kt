@@ -17,6 +17,7 @@ import android.util.Log
 import dev.omalauncher.widgets.lang.Bool
 import dev.omalauncher.widgets.lang.Null
 import dev.omalauncher.widgets.lang.Value
+import dev.omalauncher.widgets.lang.hex
 import dev.omalauncher.widgets.lang.num
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -298,7 +299,7 @@ class AirPods(
         way: String,
         packet: ByteArray,
     ) {
-        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, way + " " + packet.joinToString("") { "%02x".format(it) })
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, way + " " + packet.hex())
     }
 
     private companion object {

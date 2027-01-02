@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,7 +41,6 @@ import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.LeftToRight
 import dev.omalauncher.ui.WidgetAsks
-import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.linuxWindowInput
 import dev.omalauncher.ui.terminal.AsciiArt

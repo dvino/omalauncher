@@ -36,7 +36,6 @@
     <!-- Lines setup adds to the output it shows. %1$s: the error (technical, English). %2$d of %3$d: the attempt. -->
     <string name="linux_log_retrying">%1$s. 다시 시도하는 중(%2$d/%3$d)</string>
     <!-- %1$s: the step (Installing packages), %2$s: the error (technical, English). -->
-    <string name="linux_log_step_failed">%1$s 실패: %2$s. 설정에서 다시 시도하세요</string>
     <!-- %1$s: a coding agent's name. -->
     <string name="linux_log_agent_failed">%1$s을(를) 설치하지 못했습니다. 설정 › 코딩 에이전트에서 다시 시도하세요</string>
 

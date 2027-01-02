@@ -14,13 +14,10 @@
     <string name="store_kind_panel">panel</string>
     <string name="store_kind_keybar">traka s tipkama</string>
     <string name="store_pick_widget">odaberite widget da vidite što instalira i pokreće</string>
-    <string name="store_pick_face">odaberite widget preko cijelog zaslona da vidite što instalira i pokreće</string>
     <string name="store_pick_app">odaberite aplikaciju da vidite što instalira i pokreće</string>
     <string name="store_pick_panel">odaberite panel da vidite što instalira i pokreće</string>
-    <string name="store_pick_keybar">odaberite traku s tipkama da vidite što instalira i pokreće</string>
     <string name="store_kind_strips">trake</string>
     <string name="store_kind_strip">traka</string>
-    <string name="store_pick_strip">odaberite traku da vidite što instalira i pokreće</string>
     <string name="store_search">traži · %2$s: %1$d</string>
     <string name="store_tab_all">sve</string>
     <string name="store_tab_new">novo</string>

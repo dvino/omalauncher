@@ -14,13 +14,10 @@
     <string name="store_kind_panel">panel</string>
     <string name="store_kind_keybar">billentyűsáv</string>
     <string name="store_pick_widget">válassz egy widgetet, hogy lásd, mit telepít és futtat</string>
-    <string name="store_pick_face">válassz egy teljes képernyős widgetet, hogy lásd, mit telepít és futtat</string>
     <string name="store_pick_app">válassz egy alkalmazást, hogy lásd, mit telepít és futtat</string>
     <string name="store_pick_panel">válassz egy panelt, hogy lásd, mit telepít és futtat</string>
-    <string name="store_pick_keybar">válassz egy billentyűsávot, hogy lásd, mit telepít és futtat</string>
     <string name="store_kind_strips">sávok</string>
     <string name="store_kind_strip">sáv</string>
-    <string name="store_pick_strip">válassz egy sávot, hogy lásd, mit telepít és futtat</string>
     <string name="store_search">keresés · %2$s (%1$d)</string>
     <string name="store_tab_all">mind</string>
     <string name="store_tab_new">új</string>

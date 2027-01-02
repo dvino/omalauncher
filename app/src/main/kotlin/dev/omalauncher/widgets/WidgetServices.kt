@@ -103,6 +103,7 @@ import dev.omalauncher.widgets.runtime.watchFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -222,6 +223,7 @@ class WidgetServices(
     override fun androidUpdates(name: String): Flow<Value>? =
         shared.getOrPut(name) { updatesOf(name)?.shareIn(scope, SharingStarted.WhileSubscribed(0, 0), replay = 1) }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun updatesOf(name: String): Flow<Value>? =
         when (name) {
             "media" -> media.updates()
@@ -660,7 +662,7 @@ class WidgetServices(
                         panels.open("dnd")
                     }
                 }
-            "share" -> share(arg)
+            "share" -> context.shareText(arg)
             // Android's own touch feedback effects, so the user's setting still decides.
             "haptic" ->
                 view?.performHapticFeedback(
@@ -826,10 +828,6 @@ class WidgetServices(
         context.copyText("widget", text)
         // Android 13+ confirms copies itself.
         if (Build.VERSION.SDK_INT < 33) Toast.makeText(context, R.string.widgets_copied, Toast.LENGTH_SHORT).show()
-    }
-
-    private fun share(text: String) {
-        context.shareText(text)
     }
 
     private fun notify(

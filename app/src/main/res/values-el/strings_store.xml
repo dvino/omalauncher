@@ -14,13 +14,10 @@
     <string name="store_kind_panel">πάνελ</string>
     <string name="store_kind_keybar">γραμμή πλήκτρων</string>
     <string name="store_pick_widget">διάλεξε ένα widget για να δεις τι εγκαθιστά και τι εκτελεί</string>
-    <string name="store_pick_face">διάλεξε ένα widget πλήρους οθόνης για να δεις τι εγκαθιστά και τι εκτελεί</string>
     <string name="store_pick_app">διάλεξε μια εφαρμογή για να δεις τι εγκαθιστά και τι εκτελεί</string>
     <string name="store_pick_panel">διάλεξε ένα πάνελ για να δεις τι εγκαθιστά και τι εκτελεί</string>
-    <string name="store_pick_keybar">διάλεξε μια γραμμή πλήκτρων για να δεις τι εγκαθιστά και τι εκτελεί</string>
     <string name="store_kind_strips">λωρίδες</string>
     <string name="store_kind_strip">λωρίδα</string>
-    <string name="store_pick_strip">διάλεξε μια λωρίδα για να δεις τι εγκαθιστά και τι εκτελεί</string>
     <string name="store_search">αναζήτηση σε %1$d %2$s</string>
     <string name="store_tab_all">όλα</string>
     <string name="store_tab_new">νέα</string>

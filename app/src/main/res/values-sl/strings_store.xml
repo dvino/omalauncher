@@ -14,13 +14,10 @@
     <string name="store_kind_panel">plošča</string>
     <string name="store_kind_keybar">vrstica s tipkami</string>
     <string name="store_pick_widget">izberite pripomoček, da vidite, kaj namesti in izvaja</string>
-    <string name="store_pick_face">izberite celozaslonski pripomoček, da vidite, kaj namesti in izvaja</string>
     <string name="store_pick_app">izberite aplikacijo, da vidite, kaj namesti in izvaja</string>
     <string name="store_pick_panel">izberite ploščo, da vidite, kaj namesti in izvaja</string>
-    <string name="store_pick_keybar">izberite vrstico s tipkami, da vidite, kaj namesti in izvaja</string>
     <string name="store_kind_strips">trakovi</string>
     <string name="store_kind_strip">trak</string>
-    <string name="store_pick_strip">izberite trak, da vidite, kaj namesti in izvaja</string>
     <string name="store_search">išči: %2$s (%1$d)</string>
     <string name="store_tab_all">vse</string>
     <string name="store_tab_new">novo</string>

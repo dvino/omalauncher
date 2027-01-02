@@ -20,7 +20,6 @@ import dev.omalauncher.apps.AppLabels
 import dev.omalauncher.system.AssistantGrants
 import dev.omalauncher.system.changeObserver
 import dev.omalauncher.system.declares
-import dev.omalauncher.system.hasPermission
 import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Obj

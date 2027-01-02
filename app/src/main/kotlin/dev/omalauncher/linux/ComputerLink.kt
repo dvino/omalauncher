@@ -3,7 +3,6 @@ package dev.omalauncher.linux
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
-import android.os.Build
 import android.util.Log
 import androidx.annotation.AnyThread
 import androidx.annotation.MainThread
@@ -47,7 +46,6 @@ import java.io.File
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 import java.nio.ByteBuffer
-import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
 import javax.crypto.Mac
@@ -400,7 +398,7 @@ class ComputerLink(
         return PhoneAnswer.Ok(
             Obj(
                 mapOf(
-                    "phone" to Str(phoneName()),
+                    "phone" to Str(DeviceSync.phoneName()),
                     "id" to Str(phoneId),
                     "version" to Str(BuildConfig.VERSION_NAME),
                     "proof" to (proof?.let(::Str) ?: Null),
@@ -712,7 +710,7 @@ class ComputerLink(
             if (!on) return@launch
             val info =
                 NsdServiceInfo().apply {
-                    serviceName = "Omalauncher ${phoneName()}"
+                    serviceName = "Omalauncher ${DeviceSync.phoneName()}"
                     serviceType = SERVICE_TYPE
                     port = PORT
                     setAttribute("id", phoneId)
@@ -907,8 +905,6 @@ class ComputerLink(
             }
 
         private fun randomHex(bytes: Int) = ByteArray(bytes).also { SecureRandom().nextBytes(it) }.hex()
-
-        private fun phoneName() = Build.MODEL.orEmpty().ifEmpty { "device" }
 
         /** Where a linked device may come from: private, carrier-grade NAT (Tailscale), link-local and loopback addresses. Before [SSHD_CONFIG], which is made from it. */
         val LOCAL_SOURCES =

@@ -178,8 +178,8 @@ a device with a release build before changing one.
   Android's decoder; the pixels stay as they are. The store's `tools/themed.py`
   fits the shares from the per-theme pictures; where those show something
   else from theme to theme (a clock a minute on) the picture shows what
-  tokyo-night's does. Every launcher from before 2.6.0 shows the per-theme
-  pictures. A picture that names a color this launcher doesn't know is shown as
+  tokyo-night's does. Beside a `themed.png` the store keeps only tokyo-night's
+  picture, which every launcher from before 2.6.0 shows in any theme. A picture that names a color this launcher doesn't know is shown as
   the store drew it. `themed.py` also cuts the tile's border line off a
   widget's picture and marks it with an `owFr` chunk: scaled with the picture
   the line is thick on a small tile and thin on a large one, so the store's

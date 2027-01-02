@@ -96,7 +96,6 @@ private class Step(
     val stage: Stage,
     @StringRes val label: Int,
     val network: Boolean,
-    val optional: Boolean = false,
     val isDone: (() -> Boolean)? = null,
     val run: suspend () -> Unit,
 )
@@ -265,13 +264,8 @@ class Bootstrap(
             if (step.done()) continue
             checkCancelled()
             report(step.stage, text(step.label))
-            try {
-                step.attempt()
-                journal.mark(step.id)
-            } catch (e: Exception) {
-                if (!step.optional || e is CancellationException) throw e
-                log.add(text(R.string.linux_log_step_failed, text(step.label), "${e.message}"))
-            }
+            step.attempt()
+            journal.mark(step.id)
         }
         installAgents()
         checkCancelled()

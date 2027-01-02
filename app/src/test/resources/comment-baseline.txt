@@ -267,7 +267,6 @@
 2 owl/src/main/kotlin/dev/omalauncher/widgets/market/Paste.kt
 7 owl/src/main/kotlin/dev/omalauncher/widgets/market/Review.kt
 3 owl/src/main/kotlin/dev/omalauncher/widgets/market/Share.kt
-1 owl/src/main/kotlin/dev/omalauncher/widgets/market/Submit.kt
 1 owl/src/test/kotlin/dev/omalauncher/widgets/lang/AppSearchTest.kt
 10 owl/src/test/kotlin/dev/omalauncher/widgets/lang/LangTest.kt
 1 owl/src/test/kotlin/dev/omalauncher/widgets/lang/ShaderCostTest.kt

@@ -83,7 +83,7 @@ private fun hue(c: Color, degrees: Float): Color {
 @Composable
 internal fun Orb(
     session: VoiceSession,
-    speech: Speech?,
+    speech: Speech,
     speaker: Speaker,
     pressed: Boolean,
     modifier: Modifier,
@@ -92,7 +92,7 @@ internal fun Orb(
     rest: Float = 0f,
     frame: Color? = null,
 ) {
-    val listening = speech?.listening == true
+    val listening = speech.listening
     val speaking = speaker.speaking
     val waiting = session.approvals.isNotEmpty()
     val color by animateColorAsState(
@@ -108,7 +108,7 @@ internal fun Orb(
     val speakingNow by rememberUpdatedState(speaking)
     val sizeNow = {
         when {
-            speech?.listening == true -> 0.84f + 0.16f * speech.level
+            speech.listening -> 0.84f + 0.16f * speech.level
             speakingNow -> 0.86f
             session.approvals.isNotEmpty() -> 0.8f
             session.busy -> 0.74f
@@ -119,7 +119,7 @@ internal fun Orb(
     val level = remember { Animatable(0f) }
     LaunchedEffect(session, speech) {
         launch { snapshotFlow(sizeNow).collect { launch { size.animateTo(it, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow)) } } }
-        snapshotFlow { if (speech?.listening == true) speech.level else 0f }
+        snapshotFlow { if (speech.listening) speech.level else 0f }
             .collect { launch { level.animateTo(it, spring(stiffness = Spring.StiffnessMediumLow)) } }
     }
     // Not every text-to-speech engine says which word it's at.

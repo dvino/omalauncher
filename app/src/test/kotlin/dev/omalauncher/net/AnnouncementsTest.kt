@@ -37,7 +37,7 @@ class AnnouncementsTest {
         assertEquals("Build one.", m.body)
         assertEquals(listOf("reply on X", "rules"), m.buttons.map { it.label })
         assertEquals(Instant.parse("2026-12-24T23:59:59Z"), m.countdown!!.to)
-        assertEquals("entries close in", m.countdown!!.label)
+        assertEquals("entries close in", m.countdown.label)
     }
 
     @Test fun languages() {

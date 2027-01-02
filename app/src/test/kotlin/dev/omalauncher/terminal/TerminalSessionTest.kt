@@ -7,12 +7,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 class TerminalSessionTest {
     private val sessions = mutableListOf<TerminalSession>()
     private val ended = HashMap<TerminalSession, CountDownLatch>()
+    private val codes = ConcurrentHashMap<CountDownLatch, Int>()
 
     @After fun close() = sessions.forEach(TerminalSession::close)
 
@@ -22,7 +24,7 @@ class TerminalSessionTest {
         rows: Int = 24,
     ): TerminalSession {
         val latch = CountDownLatch(1)
-        val session = TerminalSession(argv.toList(), ENV, "/", cols, rows, onExit = { latch.countDown() })
+        val session = TerminalSession(argv.toList(), ENV, "/", cols, rows, onExit = { codes[latch] = it; latch.countDown() })
         sessions += session
         ended[session] = latch
         return session
@@ -31,8 +33,9 @@ class TerminalSessionTest {
     private fun sh(script: String) = start("/bin/sh", "-c", script)
 
     private fun TerminalSession.awaitExit(): Int {
-        assertTrue("didn't end", ended.getValue(this).await(10, TimeUnit.SECONDS))
-        return exitCode!!
+        val latch = ended.getValue(this)
+        assertTrue("didn't end", latch.await(10, TimeUnit.SECONDS))
+        return codes.getValue(latch)
     }
 
     private fun TerminalSession.awaitText(text: String) {

@@ -112,7 +112,7 @@ class Volume(
      */
     private fun battery(device: AudioDeviceInfo): Int? {
         if (!granted) return null
-        val address = device.address?.takeIf { BluetoothAdapter.checkBluetoothAddress(it) } ?: return null
+        val address = device.address.takeIf { BluetoothAdapter.checkBluetoothAddress(it) } ?: return null
         val method = batteryLevel ?: return null
         return runCatching { method.invoke(adapter?.getRemoteDevice(address) ?: return null) as Int }
             .onFailure { Log.w(TAG, "no battery: ${it.message}") }

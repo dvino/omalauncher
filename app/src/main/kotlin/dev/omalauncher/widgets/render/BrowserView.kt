@@ -28,7 +28,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -59,12 +58,6 @@ class EmbeddedBrowser internal constructor(
     val js: Boolean,
     val zoom: Double,
 ) {
-    var title by mutableStateOf<String?>(null)
-        private set
-
-    var progress by mutableFloatStateOf(0f)
-        private set
-
     var currentUrl by mutableStateOf(url.orEmpty())
         private set
 
@@ -178,8 +171,8 @@ class EmbeddedBrowser internal constructor(
         }
     }
 
-    fun load(link: String = url.orEmpty()) {
-        if (link.startsWith("https://")) view?.loadUrl(link)
+    fun load() {
+        url?.takeIf { it.startsWith("https://") }?.let { view?.loadUrl(it) }
     }
 
     fun back() {
@@ -307,7 +300,6 @@ class EmbeddedBrowser internal constructor(
             title: String?,
         ) {
             val t = title?.takeIf { it.isNotBlank() } ?: return
-            this@EmbeddedBrowser.title = t
             onTitle?.invoke(t)
         }
 
@@ -316,7 +308,6 @@ class EmbeddedBrowser internal constructor(
             newProgress: Int,
         ) {
             val p = (newProgress / 100f).coerceIn(0f, 1f)
-            progress = p
             onProgress?.invoke(p.toDouble())
         }
     }

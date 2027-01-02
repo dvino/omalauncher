@@ -47,7 +47,7 @@ class Input(
             Log.w("wl.input", "cannot open keymap $file: $fd")
             return
         }
-        k.send(k.event(0).uint(1).fd(fd, close = true).uint(file.length().toInt()))
+        k.send(k.event(0).uint(1).fd(fd).uint(file.length().toInt()))
     }
 
     fun typeCodePoint(codePoint: Int) {

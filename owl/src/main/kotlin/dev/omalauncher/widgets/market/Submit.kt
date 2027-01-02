@@ -1,7 +1,7 @@
 package dev.omalauncher.widgets.market
 
 import dev.omalauncher.widgets.lang.OwlKind
-import java.net.URLEncoder
+import dev.omalauncher.widgets.lang.urlEncode
 
 object Submit {
     fun slug(name: String): String =
@@ -30,9 +30,6 @@ object Submit {
                 appendLine()
                 append("Sent from Omalauncher.")
             }
-        return "https://github.com/$repo/issues/new?title=${encode("Add ${kind.word}: $name")}&body=${encode(body)}"
+        return "https://github.com/$repo/issues/new?title=${urlEncode("Add ${kind.word}: $name")}&body=${urlEncode(body)}"
     }
-
-    // URLEncoder writes form encoding; %20 is a space wherever it's read, a + isn't.
-    private fun encode(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 }

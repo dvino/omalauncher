@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Renders every widget, face, app, panel and animated wallpaper in the widget store in every bundled Omarchy theme, for the
-# store's per-theme previews: widgets/<author>/<name>/previews/<theme>.webp (apps/... for an app, whose picture is its view
+# store's previews: widgets/<author>/<name>/previews/<theme>.webp (apps/... for an app, whose picture is its view
 # at the phone's size, faces/... for a face, the whole page, panels/... for a panel, open over the theme's background, wallpapers/... for a wallpaper),
-# plus preview.png in the default theme for launchers that don't know about themes, and themed.png beside each set of theme pictures: one picture whose color table follows any theme, with a themed-light.png where light themes need their own (the store's tools/themed.py, needs uv).
+# plus preview.png in the default theme for launchers that don't know about themes, and themed.png beside each set of theme pictures: one picture whose color table follows any theme, with a themed-light.png where light themes need their own (tools/themed.py of the store given, or of the checkout beside this one when a scratch store has none; needs uv). Where themed.png was made, only the default theme's <theme>.webp stays, for launchers from before 2.6.0; where it wasn't, or the theme pictures differ in more than their colors, all of them stay and the script ends with an error.
 #
 # An app with a screens.txt beside it is drawn on several screens: one line per screen, the
 # states to set first (`view = "watch"; openId = ""`), each starting from the screen before;
@@ -13,7 +13,7 @@
 # view or a forecast, into widgets/<author>/<name>/screens/<n>/<theme>.webp.
 # A face's other pages (page-2.owl, ...) go the same way, to faces/<author>/<name>/screens/<n>/<theme>.webp.
 #
-# Needs a debug build on an emulator (adb root) with Linux installed, so widgets
+# Needs a debug build, on a phone (run-as, in the current user) or an emulator (adb root), with Linux installed, so widgets
 # that run commands show real data, and the packages they require (curl, jq,
 # python, sqlite, github-cli). Widgets that need an account show demo data instead; see
 # store-previews-demo.sh. The launcher renders each tile off screen
@@ -27,19 +27,39 @@ STORE="${1:-$HERE/../../omarchy-widgets}"
 shift || true
 export ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}"
 DEFAULT_THEME=tokyo-night
-APP=/data/data/dev.omalauncher/files/widgets
-STATE=/data/data/dev.omalauncher/files/widget-state
+UNTHEMED=()
+NOT_DRAWN=()
+PKG=dev.omalauncher
+THEMED_PY="$STORE/tools/themed.py"
+[ -f "$THEMED_PY" ] || THEMED_PY="$HERE/../../omarchy-widgets/tools/themed.py"
 WORK="$(mktemp -d)"
 
-adb root >/dev/null
-adb wait-for-device
-owner=$(adb shell stat -c %u:%g "$APP")
-label=$(adb shell ls -Zd "$APP" | cut -d' ' -f1)
+ROOT=0
+adb root >/dev/null 2>&1 && adb wait-for-device && [ "$(adb shell id -u | tr -d '\r')" = 0 ] && ROOT=1
+user=$(adb shell am get-current-user | tr -d '\r')
+DATA=/data/user/$user/$PKG
+APP=$DATA/files/widgets
+STATE=$DATA/files/widget-state
+
+app() {
+  if [ "$ROOT" = 1 ]; then adb shell "$*"; else adb shell "run-as $PKG --user $user sh -c $(printf %q "$*")"; fi
+}
+
+app_out() {
+  if [ "$ROOT" = 1 ]; then adb exec-out "$@"; else adb exec-out run-as "$PKG" --user "$user" "$@"; fi
+}
+
+owned_like() {
+  [ "$ROOT" = 1 ] || return 0
+  adb shell "chown $(adb shell stat -c %u:%g "$1") $2 && chcon $(adb shell ls -Zd "$1" | cut -d' ' -f1) $2"
+}
 
 # Writes under a hidden name the launcher ignores, then renames it, so it sees the file once, complete.
 put() {
   adb push "$1" /data/local/tmp/store-preview.owl >/dev/null
-  adb shell "cp /data/local/tmp/store-preview.owl $APP/.$2 && chown $owner $APP/.$2 && chmod 600 $APP/.$2 && chcon $label $APP/.$2 && mv $APP/.$2 $APP/$2"
+  app "cp /data/local/tmp/store-preview.owl $APP/.$2 && chmod 600 $APP/.$2"
+  owned_like "$APP" "$APP/.$2"
+  app "mv $APP/.$2 $APP/$2"
 }
 
 TIMED_OUT=1
@@ -48,10 +68,10 @@ LAUNCHER_SKIPPED=2
 wait_themes_or_skip() {
   local secs=$1 file=$2 hash=$3 why
   for _ in $(seq "$secs"); do
-    adb shell "test -f $APP/.preview/themes/$file.done" >/dev/null 2>&1 && return 0
-    why=$(adb shell "grep -oE 'preview-skipped $hash (it needs Linux.*|it isn.t running)' $APP/.check/$file.txt" 2>/dev/null | head -1 | cut -d' ' -f3-)
+    app "test -f $APP/.preview/themes/$file.done" >/dev/null 2>&1 && return 0
+    why=$(app "grep -oE 'preview-skipped $hash (it needs Linux.*|it isn.t running)' $APP/.check/$file.txt" 2>/dev/null | head -1 | cut -d' ' -f3-)
     if [ -n "$why" ]; then
-      echo "  skipped: $why" >&2
+      echo "  not drawn: $why" >&2
       return $LAUNCHER_SKIPPED
     fi
     sleep 1
@@ -63,7 +83,7 @@ wait_for() {
   local secs=$1
   shift
   for _ in $(seq "$secs"); do
-    adb shell "$@" >/dev/null 2>&1 && return 0
+    app "$@" >/dev/null 2>&1 && return 0
     sleep 1
   done
   return 1
@@ -110,26 +130,33 @@ webp() {
 }
 
 themed() {
-  if ! command -v uv >/dev/null; then
-    echo "  no uv: no themed.png in $1" >&2
-    return 0
+  local report
+  rm -f "$1/themed.png" "$1/themed-light.png"
+  if ! report=$(uv run -q --with numpy --with pillow "$THEMED_PY" build "$1") || [ ! -f "$1/themed.png" ]; then
+    echo "  no themed.png in $1: its theme pictures stay" >&2
+    UNTHEMED+=("$1")
+  elif [[ $report == *'"differs"'* ]]; then
+    echo "  themed.png in $1 shows tokyo-night's picture where the themes differ: $report" >&2
+    echo "  its theme pictures stay: draw again with a copy that holds still, or look at it and delete them" >&2
+    UNTHEMED+=("$1")
+  else
+    find "$1" -maxdepth 1 -name '*.webp' ! -name "$DEFAULT_THEME.webp" -delete
   fi
-  uv run -q --with numpy --with pillow "$STORE/tools/themed.py" build "$1" >/dev/null || true
 }
 
 LINUX=0
-adb shell "test -d /data/data/dev.omalauncher/files/arch/usr/bin" && LINUX=1
-[ "$LINUX" = 1 ] || echo "no Linux on this device: entries that run commands are skipped (draw a demo copy of them)" >&2
+app "test -d $DATA/files/arch/usr/bin" && LINUX=1
+[ "$LINUX" = 1 ] || echo "no Linux on this device: entries that run commands aren't drawn (draw a demo copy of them)" >&2
 
 demo() {
   [ "$LINUX" = 1 ] || return 0
   printf 'bash ~/.config/omalauncher/widgets/.demo.sh %s; touch ~/.config/omalauncher/widgets/.demo.done\n' "$1" > "$WORK/run.sh"
   put "$HERE/store-previews-demo.sh" .demo.sh
   put "$WORK/run.sh" .demo-run.sh
-  adb shell "rm -f $APP/.demo.done"
-  adb shell am start -n dev.omalauncher/.MainActivity --es exec "'bash .config/omalauncher/widgets/.demo-run.sh'" >/dev/null
+  app "rm -f $APP/.demo.done"
+  adb shell am start --user "$user" -n $PKG/.MainActivity --es exec "'bash .config/omalauncher/widgets/.demo-run.sh'" >/dev/null
   wait_for 60 "test -f $APP/.demo.done" || echo "demo $1 didn't finish" >&2
-  adb shell "rm -f $APP/.demo.sh $APP/.demo-run.sh $APP/.demo.done"
+  app "rm -f $APP/.demo.sh $APP/.demo-run.sh $APP/.demo.done"
 }
 # Saved `persist` state for widgets whose demo data hangs off settings the user makes, written
 # where the launcher keeps it (filesDir/widget-state) before the widget loads.
@@ -233,7 +260,8 @@ PY
   esac
   printf '{"v":1,"savedAt":%s,"values":%s}' "$(date +%s)" "$json" > "$WORK/state.json"
   adb push "$WORK/state.json" /data/local/tmp/store-preview-state.json >/dev/null
-  adb shell "cp /data/local/tmp/store-preview-state.json $STATE/$2.json && chown $owner $STATE/$2.json && chmod 600 $STATE/$2.json && chcon $(adb shell ls -Zd $STATE | cut -d' ' -f1) $STATE/$2.json"
+  app "cp /data/local/tmp/store-preview-state.json $STATE/$2.json && chmod 600 $STATE/$2.json"
+  owned_like "$STATE" "$STATE/$2.json"
 }
 
 draw_page() {
@@ -241,28 +269,30 @@ draw_page() {
   n=$(basename "$page" .owl)
   n=${n#page-}
   hash=$(shasum -a 256 "$page" | cut -d' ' -f1)
-  adb shell "rm -rf $APP/.preview/themes"
+  app "rm -rf $APP/.preview/themes"
   put "$page" "$pname"
   if ! wait_for 30 "grep -q $hash $APP/.check/$pname.txt"; then
-    echo "  page $n didn't compile in time; skipped" >&2
-    adb shell "rm -f $APP/$pname"
+    echo "  page $n didn't compile in time" >&2
+    NOT_DRAWN+=("$dir page $n")
+    app "rm -f $APP/$pname"
     return 1
   fi
   adb push "$WORK/empty.txt" /data/local/tmp/store-preview-screens.txt >/dev/null
-  adb shell "cp /data/local/tmp/store-preview-screens.txt $APP/.check/$pname.themes"
+  app "cp /data/local/tmp/store-preview-screens.txt $APP/.check/$pname.themes"
   rc=0; wait_themes_or_skip 120 "$pname" "$hash" || rc=$?
   if [ "$rc" != 0 ]; then
-    [ "$rc" = "$LAUNCHER_SKIPPED" ] || echo "  page $n: no previews in time; skipped" >&2
-    adb shell "rm -f $APP/$pname"
+    [ "$rc" = "$LAUNCHER_SKIPPED" ] || echo "  page $n: no previews in time" >&2
+    NOT_DRAWN+=("$dir page $n")
+    app "rm -f $APP/$pname"
     return 1
   fi
   mkdir -p "$dir/screens/$n"
-  for theme in $(adb shell "ls $APP/.preview/themes" | grep -v '\.done$'); do
-    adb exec-out cat "$APP/.preview/themes/$theme/$pname.png" > "$WORK/png/$theme.$n.png"
+  for theme in $(app "ls $APP/.preview/themes" | grep -v '\.done$'); do
+    app_out cat "$APP/.preview/themes/$theme/$pname.png" > "$WORK/png/$theme.$n.png"
     webp "$WORK/png/$theme.$n.png" "$dir/screens/$n/$theme.webp" -resize 540 0
   done
   themed "$dir/screens/$n"
-  adb shell "rm -f $APP/$pname; rm -rf $APP/.preview/themes"
+  app "rm -f $APP/$pname; rm -rf $APP/.preview/themes"
 }
 
 demo on
@@ -290,33 +320,36 @@ for dir in "${dirs[@]}"; do
   else owl=$dir/widget.owl; resize=(); fi
   hash=$(shasum -a 256 "$owl" | cut -d' ' -f1)
   echo "$(basename "$dir")"
-  adb shell "rm -rf $APP/.preview/themes/$name.done"
+  app "rm -rf $APP/.preview/themes/$name.done"
   seed "$(basename "$dir")" "$name"
   put "$owl" "$name"
   if ! wait_for 30 "grep -q $hash $APP/.check/$name.txt"; then
-    echo "  didn't compile in time; skipped" >&2
+    echo "  didn't compile in time" >&2
+    NOT_DRAWN+=("$dir")
+    app "rm -f $APP/$name"
     continue
   fi
   if [ -f "$dir/screens.txt" ]; then cp "$dir/screens.txt" "$WORK/screens.txt"; else : > "$WORK/screens.txt"; fi
   screens=$(awk '{ sub(/#.*/, "") } /[^[:space:]]/ { n++ } END { print n + 0 }' "$WORK/screens.txt")
   adb push "$WORK/screens.txt" /data/local/tmp/store-preview-screens.txt >/dev/null
   # The launcher reads it once it's written and closed, then deletes it.
-  adb shell "cp /data/local/tmp/store-preview-screens.txt $APP/.check/$name.themes"
+  app "cp /data/local/tmp/store-preview-screens.txt $APP/.check/$name.themes"
   waits=$(awk '{ sub(/#.*/, "") } match($0, /wait *= *[0-9]+/) { w = substr($0, RSTART, RLENGTH); sub(/[^0-9]+/, "", w); s += w } END { print s + 0 }' "$WORK/screens.txt")
   rc=0; wait_themes_or_skip $((120 + 60 * screens + waits)) "$name" "$hash" || rc=$?
   if [ "$rc" != 0 ]; then
-    [ "$rc" = "$LAUNCHER_SKIPPED" ] || echo "  no previews in time; skipped" >&2
-    adb shell "rm -f $APP/$name"
+    [ "$rc" = "$LAUNCHER_SKIPPED" ] || echo "  no previews in time" >&2
+    NOT_DRAWN+=("$dir")
+    app "rm -f $APP/$name"
     continue
   fi
   rm -rf "$WORK/png" "$dir/screens" && mkdir -p "$WORK/png" "$dir/previews"
-  for theme in $(adb shell "ls $APP/.preview/themes" | grep -v '\.done$'); do
-    adb exec-out cat "$APP/.preview/themes/$theme/$name.png" > "$WORK/png/$theme.png"
+  for theme in $(app "ls $APP/.preview/themes" | grep -v '\.done$'); do
+    app_out cat "$APP/.preview/themes/$theme/$name.png" > "$WORK/png/$theme.png"
     webp "$WORK/png/$theme.png" "$dir/previews/$theme.webp" ${resize[@]+"${resize[@]}"}
     # Not seq: on macOS, seq 2 1 counts down.
     for ((n = 2; n <= screens; n++)); do
       mkdir -p "$dir/screens/$n"
-      adb exec-out cat "$APP/.preview/themes/$theme/$name.$n.png" > "$WORK/png/$theme.$n.png"
+      app_out cat "$APP/.preview/themes/$theme/$name.$n.png" > "$WORK/png/$theme.$n.png"
       # A widget's screen is the phone's size, not the tile's: at half size, as an app's view is.
       shot=(${resize[@]+"${resize[@]}"})
       [ ${#shot[@]} -eq 0 ] && [ "$(png_size "$WORK/png/$theme.$n.png")" != "$(png_size "$WORK/png/$theme.png")" ] && shot=(-resize 540 0)
@@ -326,7 +359,7 @@ for dir in "${dirs[@]}"; do
   small_png "$WORK/png/$DEFAULT_THEME.png" "$dir/preview.png"
   themed "$dir/previews"
   for ((n = 2; n <= screens; n++)); do themed "$dir/screens/$n"; done
-  adb shell "rm -f $APP/$name"
+  app "rm -f $APP/$name"
   : > "$WORK/empty.txt"
   pages=1
   for page in "$dir"/page-*.owl; do
@@ -336,6 +369,9 @@ for dir in "${dirs[@]}"; do
   extra=""
   [ "$screens" -gt 1 ] && extra=", $screens screens, $(du -sh "$dir/screens" | cut -f1) more"
   [ "$pages" -gt 1 ] && extra=", $pages pages, $(du -sh "$dir/screens" | cut -f1) more"
-  echo "  $(ls "$dir/previews" | wc -l | tr -d ' ') themes, $(du -sh "$dir/previews" | cut -f1)$extra"
-  adb shell "rm -f $APP/$name; rm -rf $APP/.preview/themes"
+  echo "  $(ls "$dir/previews" | tr '\n' ' ')$(du -sh "$dir/previews" | cut -f1)$extra"
+  app "rm -f $APP/$name; rm -rf $APP/.preview/themes"
 done
+[ ${#NOT_DRAWN[@]} -eq 0 ] || echo "not drawn, see above: ${NOT_DRAWN[*]}" >&2
+[ ${#UNTHEMED[@]} -eq 0 ] || echo "theme pictures left in ${#UNTHEMED[@]} folder(s), see above: ${UNTHEMED[*]}" >&2
+[ ${#NOT_DRAWN[@]} -eq 0 ] && [ ${#UNTHEMED[@]} -eq 0 ]

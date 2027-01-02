@@ -91,13 +91,11 @@ class Event(
 
     fun obj(id: Int) = int(id)
 
-    fun fd(
-        fd: Int,
-        close: Boolean = false,
-    ) = apply {
-        this.fd = fd
-        closeFd = close
-    }
+    fun fd(fd: Int) =
+        apply {
+            this.fd = fd
+            closeFd = true
+        }
 
     fun string(s: String?): Event =
         apply {

@@ -3,7 +3,6 @@ package dev.omalauncher.ui
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -82,15 +81,13 @@ internal fun RepeatingKeyCap(
 internal fun KeyCap(
     modifier: Modifier,
     fill: Color,
-    outline: Color? = null,
     content: @Composable () -> Unit,
 ) {
     val shape = LauncherStyle.shape(8.dp)
     Box(
         modifier
             .clip(shape)
-            .background(fill, shape)
-            .then(if (outline != null) Modifier.border(FrameWidth, outline, shape) else Modifier),
+            .background(fill, shape),
         contentAlignment = Alignment.Center,
     ) { content() }
 }

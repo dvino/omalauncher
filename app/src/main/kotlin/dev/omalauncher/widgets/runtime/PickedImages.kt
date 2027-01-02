@@ -11,6 +11,7 @@ import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Obj
 import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.lang.Value
+import dev.omalauncher.widgets.lang.hex
 import java.io.File
 import java.io.OutputStream
 import java.security.SecureRandom
@@ -52,11 +53,7 @@ class PickedImages(
         }
     }
 
-    private fun randomHex(): String {
-        val bytes = ByteArray(8)
-        random.nextBytes(bytes)
-        return bytes.joinToString("") { "%02x".format(it) }
-    }
+    private fun randomHex() = ByteArray(8).also(random::nextBytes).hex()
 
     companion object {
         const val PREFIX = "picked:"

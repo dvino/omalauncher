@@ -196,8 +196,6 @@ class ThemeStore(
 
     fun imageOn(place: WallpaperPlace): File? = (style.style.wallpaperOn(place) as? WallpaperPick.Image)?.name?.let { current?.backgroundNamed(it) } ?: background
 
-    fun hasCurrentRelease() = release.isCurrent()
-
     var loaded by mutableStateOf(false)
         private set
 
@@ -281,7 +279,7 @@ class ThemeStore(
 
     suspend fun ensureRelease(): Boolean =
         downloading.withLock {
-            if (hasCurrentRelease()) return@withLock true
+            if (release.isCurrent()) return@withLock true
             // A single-theme fetch writing into the directory the release replaces could fail the swap.
             prefetches.values.toList().forEach { it.join() }
             if (!downloadThemes()) return@withLock false

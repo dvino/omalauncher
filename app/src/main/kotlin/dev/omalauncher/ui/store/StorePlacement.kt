@@ -45,13 +45,13 @@ internal class Placement(
 internal fun placement(
     kind: OwlKind,
     file: String,
-    gestures: Gestures?,
-    themes: ThemeStore?,
+    gestures: Gestures,
+    themes: ThemeStore,
 ): Placement? =
     when {
-        kind == OwlKind.Panel && gestures != null ->
+        kind == OwlKind.Panel ->
             Placement(gestureChoices(gestures).filter { it.second.get() == file }.map { it.first }, R.string.store_panel_on, R.string.store_panel_pick)
-        kind == OwlKind.Wallpaper && themes != null ->
+        kind == OwlKind.Wallpaper ->
             Placement(themes.placesShowing(file).map { stringResource(placeName(it)) }, R.string.store_wallpaper_on, R.string.store_wallpaper_pick)
         else -> null
     }

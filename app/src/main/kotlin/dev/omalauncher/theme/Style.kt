@@ -354,7 +354,7 @@ object StyleFile {
             MIGRATIONS[v - 1](table)
             v++
         }
-        table[VERSION_KEY] = maxOf(v, VERSION).toDouble()
+        table[VERSION_KEY] = v.toDouble()
     }
 
     class Decoded(

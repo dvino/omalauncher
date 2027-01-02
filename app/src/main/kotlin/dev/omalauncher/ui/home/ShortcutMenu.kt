@@ -1,10 +1,8 @@
 package dev.omalauncher.ui.home
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -25,9 +23,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import dev.omalauncher.apps.AndroidApp
 import dev.omalauncher.apps.OfferedShortcut
-import dev.omalauncher.Runtime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import dev.omalauncher.ui.BracketAction
@@ -58,7 +54,6 @@ internal fun ShortcutRows(
     menu: ShortcutMenu,
     onDismiss: () -> Unit,
     fontSize: TextUnit,
-    rule: Boolean = true,
 ) {
     if (offered.isEmpty()) return
     Column {
@@ -84,7 +79,6 @@ internal fun ShortcutRows(
                 }
             }
         }
-        if (rule) Box(Modifier.padding(horizontal = 14.dp, vertical = 4.dp).fillMaxWidth().height(1.dp).background(Palette.border))
     }
 }
 

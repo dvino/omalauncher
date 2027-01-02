@@ -131,7 +131,7 @@ class Selection(
         val system = system ?: return
         val mime = TEXT_MIMES.firstOrNull { it in source.mimes } ?: return
         val (read, write) = ParcelFileDescriptor.createPipe()
-        source.send(source.event(1).string(mime).fd(write.detachFd(), close = true))
+        source.send(source.event(1).string(mime).fd(write.detachFd()))
         thread(name = "wl-clip-read", isDaemon = true) {
             val bytes =
                 try {
@@ -274,7 +274,7 @@ class DataOffer(
                     }
                     source == null -> selection.paste(fd)
                     source.cancelled -> Native.close(fd)
-                    else -> source.send(source.event(1).string(mime).fd(fd, close = true))
+                    else -> source.send(source.event(1).string(mime).fd(fd))
                 }
             }
             2 -> destroy()

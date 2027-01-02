@@ -111,7 +111,6 @@ class EmbeddedTerminal internal constructor(
 fun TerminalView(
     term: EmbeddedTerminal,
     modifier: Modifier,
-    interactive: Boolean = true,
 ) {
     val tiles = term.tiles
     val window = term.window
@@ -160,7 +159,7 @@ fun TerminalView(
                     Mark("⌨", "keyboard", Palette.foreground)
                 }
             }
-            interactive ->
+            else ->
                 Box(
                     Modifier
                         .fillMaxSize()

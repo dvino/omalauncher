@@ -128,10 +128,7 @@ object Builtins {
         alpha: Float,
     ): Int = if (alpha >= 1f) argb else ((((argb ushr 24) and 0xff) * alpha).toInt() shl 24) or (argb and 0xffffff)
 
-    fun color(
-        v: Value,
-        host: Host?,
-    ): Col? =
+    private fun color(v: Value): Col? =
         when (v) {
             is Col -> v
             is Str -> if (v.v.startsWith("#")) parseHex(v.v)?.let { Col(null, it) } else if (v.v in theme) Col(v.v, COLOR_THE_THEME_LACKS) else null
@@ -175,7 +172,7 @@ object Builtins {
         a: Args,
         coords: Int,
     ): Gradient {
-        val colors = a.list(coords).mapNotNull { color(it, a.host) }
+        val colors = a.list(coords).mapNotNull { color(it) }
         if (colors.size < 2) throw WidgetError("a gradient needs at least two colors")
         val at = (0 until coords).map { a.num(it).toFloat() }
         if (!at.all { it.isFinite() }) throw WidgetError("a gradient's points must be numbers, not NaN or infinity")
@@ -814,7 +811,7 @@ object Builtins {
             "hsl" to Builtin(3, 4) { a -> hsl(a.num(0), a.num(1), a.num(2), a.num(3, 1.0)) },
             "alpha" to
                 Builtin(2, 2) { a ->
-                    val c = color(a[0], a.host) ?: throw WidgetError("alpha() needs a color")
+                    val c = color(a[0]) ?: throw WidgetError("alpha() needs a color")
                     c.copy(alpha = c.alpha * a.num(1).toFloat().coerceIn(0f, 1f))
                 },
             "mix" to
@@ -944,7 +941,8 @@ internal const val TRADITIONAL_CHINESE = "zht"
 
 private val TRADITIONAL_CHINESE_REGIONS = setOf("TW", "HK", "MO")
 
-fun textsLanguage(locale: Locale = Locale.getDefault()): String {
+fun textsLanguage(): String {
+    val locale = Locale.getDefault()
     val traditional = locale.language == "zh" && (locale.script == "Hant" || locale.script == "" && locale.country in TRADITIONAL_CHINESE_REGIONS)
     return if (traditional) TRADITIONAL_CHINESE else phoneLanguage()
 }

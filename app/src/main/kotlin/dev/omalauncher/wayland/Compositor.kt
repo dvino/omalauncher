@@ -211,7 +211,7 @@ class Surface(
         val opaque = buffer.format == 1
         val current = store
         val fresh = current == null || current.width != buffer.width || current.height != buffer.height || current.opaque != opaque
-        val target = if (fresh) PixelStore(buffer.width, buffer.height, opaque) else current!!
+        val target = if (fresh) PixelStore(buffer.width, buffer.height, opaque) else current
         val rects = if (fresh || full) listOf(intArrayOf(0, 0, buffer.width, buffer.height)) else damageRects(buffer)
         buffer.pool.ref()
         client.defer {

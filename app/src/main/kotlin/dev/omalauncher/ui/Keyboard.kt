@@ -61,7 +61,7 @@ class StickyModifier(
 }
 
 class KeyboardBridge(
-    private val windows: WindowKeys?,
+    private val windows: WindowKeys,
     private val images: GuestImages,
 ) {
     var onShortcut: (Int) -> Boolean = { false }
@@ -91,7 +91,7 @@ class KeyboardBridge(
         // Back and a gamepad's buttons: B is Back once nothing takes it, the way out of a window or a terminal tile.
         if (event.keyCode in volumeKeys || event.keyCode == KeyEvent.KEYCODE_BACK || KeyEvent.isGamepadButton(event.keyCode)) return false
         val numpad = Keys.numpadText(event.keyCode, event.isNumLockOn)
-        if (windows?.focused != true && target == null) return false
+        if (!windows.focused && target == null) return false
         if (numpad != null) {
             if (event.action == KeyEvent.ACTION_DOWN) type(numpad)
             return true
@@ -143,7 +143,7 @@ class KeyboardBridge(
         for (cp in text.codePoints().toArray()) {
             val mapped = if (cp <= 0xffff) KeyNames.forChar(cp.toChar()) else null
             if (mapped == null) {
-                if (!Character.isISOControl(cp)) target?.typeCodePoint(cp) ?: windows?.typeCodePoint(cp)
+                if (!Character.isISOControl(cp)) target?.typeCodePoint(cp) ?: windows.typeCodePoint(cp)
                 continue
             }
             val (code, shift) = mapped
@@ -173,7 +173,7 @@ class KeyboardBridge(
             val text = paths.joinToString(" ")
             main.post {
                 target?.paste(text) ?: run {
-                    windows?.insertText(text)
+                    windows.insertText(text)
                     tap(Keys.KEY_INSERT, Keys.KEY_LEFTSHIFT)
                 }
             }
@@ -266,11 +266,11 @@ class KeyboardBridge(
             down -= code
             implied -= code
         }
-        target?.key(code, pressed) ?: windows?.key(code, pressed)
+        target?.key(code, pressed) ?: windows.key(code, pressed)
     }
 
     private fun capsLock(on: Boolean) {
-        target?.capsLock(on) ?: windows?.capsLock(on)
+        target?.capsLock(on) ?: windows.capsLock(on)
     }
 
     fun composing(text: CharSequence) {

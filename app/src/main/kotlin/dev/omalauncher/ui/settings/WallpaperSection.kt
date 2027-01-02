@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.theme.OmarchyTheme
-import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.WallpaperPick
 import dev.omalauncher.theme.WallpaperPlace
 import dev.omalauncher.theme.lockFollowsHome

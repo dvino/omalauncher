@@ -39,9 +39,6 @@ class TerminalSession(
     @Volatile var hasOutput = false
         private set
 
-    @Volatile var exitCode: Int? = null
-        private set
-
     init {
         val wake = PtyNative.wakePipe()
         val started = wake?.let { PtyNative.start(argv.toTypedArray(), env.toTypedArray(), cwd, rows, cols, leader) }
@@ -88,9 +85,7 @@ class TerminalSession(
             closed = true
         }
         PtyNative.close(wakeRead)
-        val code = PtyNative.waitFor(pid)
-        exitCode = code
-        onExit(code)
+        onExit(PtyNative.waitFor(pid))
     }
 
     fun send(bytes: ByteArray): Boolean {

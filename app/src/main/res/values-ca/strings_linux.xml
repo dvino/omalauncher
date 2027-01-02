@@ -23,7 +23,6 @@
         <item quantity="other">%d fitxers</item>
     </plurals>
     <string name="linux_log_retrying">%1$s; tornant a provar (%2$d de %3$d)</string>
-    <string name="linux_log_step_failed">ha fallat «%1$s»: %2$s; torna-ho a provar a la configuració</string>
     <string name="linux_log_agent_failed">no s\'ha pogut instal·lar %1$s; torna-ho a provar a configuració › agents de programació</string>
     <string name="linux_error_no_space">no hi ha prou espai: Linux necessita %1$s lliures, el telèfon en té %2$s; allibera\'n una mica i torna-ho a provar</string>
     <string name="linux_error_out_of_space">el telèfon s\'ha quedat sense espai; Linux necessita uns %1$s lliures; allibera\'n una mica i torna-ho a provar</string>

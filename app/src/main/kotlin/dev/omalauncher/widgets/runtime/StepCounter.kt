@@ -120,8 +120,8 @@ class StepCounter(
             zone: ZoneId,
         ): Value {
             val counting = granted && available && day != null
-            val today = if (counting) day!!.today(nowMs, zone) else 0L
-            val since = if (counting) day!!.since(nowMs, zone) else null
+            val today = if (counting) day.today(nowMs, zone) else 0L
+            val since = if (counting) day.since(nowMs, zone) else null
             return Obj(
                 mapOf(
                     "granted" to bool(granted),

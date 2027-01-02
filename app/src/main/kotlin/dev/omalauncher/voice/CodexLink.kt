@@ -11,7 +11,6 @@ import org.json.JSONObject
  */
 class CodexLink(
     write: (String) -> Unit,
-    private val cwd: String = Proot.GUEST_HOME,
 ) : RpcLink(write, jsonrpc = false) {
     override val instructed = true
 
@@ -44,7 +43,7 @@ class CodexLink(
         return emptyList()
     }
 
-    private fun threadParams() = json("cwd" to cwd, "approvalPolicy" to "untrusted", "developerInstructions" to VOICE_PROMPT)
+    private fun threadParams() = json("cwd" to Proot.GUEST_HOME, "approvalPolicy" to "untrusted", "developerInstructions" to VOICE_PROMPT)
 
     private fun startThread() {
         call("thread/start", threadParams()) { result, error ->

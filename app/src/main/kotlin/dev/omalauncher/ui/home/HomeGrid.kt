@@ -221,7 +221,6 @@ private fun edgesAt(
 
 internal class Carry(
     val item: HomeItem,
-    val from: Int,
     val cell: Cell,
     val grab: Offset,
 )
@@ -429,7 +428,7 @@ internal fun HomeGrid(
                             }
                             if (!moved && (position - start).getDistance() > viewConfiguration.touchSlop) {
                                 moved = true
-                                arrange.carry = Carry(item, from, cell, hold)
+                                arrange.carry = Carry(item, cell, hold)
                             }
                             if (!moved) continue
                             arrange.finger = position
@@ -594,7 +593,7 @@ internal fun HomeGrid(
                         val folderPage = shown.getOrNull(sideOf(arrange.folder, shown))
                         val open = folderPage?.let { p -> itemsOn(p).firstOrNull { it.key == arrange.folder } as? Folder }
                         if (open == null) arrange.folder = null
-                        if (open != null && folderPage != null) {
+                        if (open != null) {
                             doubleTaps.reset()
                             val fg = FolderGeometry(size.width, g.height, g.pad, g.cellW, g.cellH, g.gap, open.apps.size, this)
                             val hit = open.apps.indices.firstOrNull { fg.app(it).has(start) }

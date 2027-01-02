@@ -28,7 +28,6 @@
 
     <!-- Lines setup adds to the output it shows. -->
     <string name="linux_log_retrying">%1$s; đang thử lại (lần %2$d/%3$d)</string>
-    <string name="linux_log_step_failed">lỗi ở bước \"%1$s\": %2$s; thử lại trong cài đặt</string>
     <string name="linux_log_agent_failed">chưa cài được %1$s; thử lại trong cài đặt › tác nhân lập trình</string>
 
     <!-- Why setup stopped, in red under the phase. -->

@@ -8,6 +8,19 @@ import org.junit.Test
 
 class WidgetImageTest {
     @Test
+    fun anSvgStartsWithATagAfterBlankSpaceOrAByteOrderMark() {
+        assertTrue(isSvg("<svg xmlns='http://www.w3.org/2000/svg'/>".toByteArray()))
+        assertTrue(isSvg("\n  <?xml version='1.0'?><svg/>".toByteArray()))
+        assertTrue(isSvg(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + " <svg/>".toByteArray()))
+        assertFalse(isSvg(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)))
+        assertFalse(isSvg(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())))
+        assertFalse(isSvg("RIFF\u0000\u0000\u0000\u0000WEBP".toByteArray(Charsets.US_ASCII)))
+        assertFalse(isSvg(ByteArray(0)))
+        assertFalse(isSvg("   ".toByteArray()))
+        assertFalse(isSvg(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())))
+    }
+
+    @Test
     fun detectsAnimatedCandidatesByMagicBytes() {
         assertTrue(isMaybeAnimated("GIF89a\u0001\u0000".toByteArray(Charsets.US_ASCII)))
         assertTrue(isMaybeAnimated("GIF87a\u0001\u0000".toByteArray(Charsets.US_ASCII)))

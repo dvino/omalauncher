@@ -14,13 +14,10 @@
     <string name="store_kind_panel">panell</string>
     <string name="store_kind_keybar">barra de tecles</string>
     <string name="store_pick_widget">tria un widget per veure què instal·la i què executa</string>
-    <string name="store_pick_face">tria un widget de pantalla completa per veure què instal·la i què executa</string>
     <string name="store_pick_app">tria una aplicació per veure què instal·la i què executa</string>
     <string name="store_pick_panel">tria un panell per veure què instal·la i què executa</string>
-    <string name="store_pick_keybar">tria una barra de tecles per veure què instal·la i què executa</string>
     <string name="store_kind_strips">tires d\'aplicacions</string>
     <string name="store_kind_strip">tira d\'aplicacions</string>
-    <string name="store_pick_strip">tria una tira d\'aplicacions per veure què instal·la i què executa</string>
     <string name="store_search">cerca entre %1$d %2$s</string>
     <string name="store_tab_all">tot</string>
     <string name="store_tab_new">novetats</string>

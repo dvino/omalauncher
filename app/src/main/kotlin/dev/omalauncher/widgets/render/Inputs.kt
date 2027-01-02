@@ -51,14 +51,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.home.TileField
 import dev.omalauncher.ui.keyStepped
 import dev.omalauncher.ui.laysOutTextBeforeKeys
 import dev.omalauncher.ui.leavesUpDown
-import dev.omalauncher.widgets.lang.Null
 import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.lang.num

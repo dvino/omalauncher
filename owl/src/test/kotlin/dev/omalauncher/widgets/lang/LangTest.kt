@@ -549,7 +549,7 @@ class LangTest {
         val host = TestHost(p)
         assertEquals("in", (p.root.single() as WNode.Element).props["text"]!!(Env.root(host)).toString())
         p.onTap!!.run(Env.root(host), emptyList())
-        p.onTap!!.run(Env.root(host), emptyList())
+        p.onTap.run(Env.root(host), emptyList())
         assertEquals(listOf("post 1 https://x.test/b {t: t} {}"), host.actions)
         assertTrue((p.globals[0] as Global.State).secret)
         for (leak in listOf("Text { text: token }", "Text { text: \"x\"; onTap: copy(token) }", "Text { text: \"x\"; onTap: run(\"echo ${'$'}{token}\") }", "Text { text: (token ?? \"\") == \"a\" }")) {
@@ -841,6 +841,14 @@ class LangTest {
         val p = Compiler.compile("widget \"t\" {\nText { text: cols < 3 ? \"small\" : \"wide ${'$'}{rows}\" }\n}")
         assertEquals("wide …", (p.root.single() as WNode.Element).props["text"]!!(Env.root(tiled)).text())
         assertEquals("2", text("len(rows)", "state rows = [1, 2]"))
+    }
+
+    @Test fun olderLevelsDontKnowLaterNames() {
+        assertTrue(compileError("widget {\n Text { text: screenHeight } }").contains("screenHeight needs owl 5"))
+        assertTrue(compileError("widget {\n source sys = android.system every 1m\n Text { text: sys.kernel } }").contains("android.system needs owl 5"))
+        assertTrue(compileError("widget {\n meta { owl: 11 }\n state pin = \"\"\n Input { text: pin; password: true } }").contains("needs owl 12"))
+        assertTrue(compileError("widget {\n meta { owl: 33 }\n Text { text: pixelIcons } }").contains("pixelIcons needs owl 34"))
+        Compiler.compile("widget {\n meta { owl: 34 }\n state pin = \"\"\n source sys = android.system every 1m\n Text { text: \"${'$'}{screenHeight} ${'$'}{pixelIcons} ${'$'}{sys.kernel}\" }\n Input { text: pin; password: true } }")
     }
 
     @Test fun cornersFollowTheLauncherStyle() {
@@ -1808,10 +1816,10 @@ class LangTest {
         val env = Env.root(host)
         assertFalse(app.back!!(env).truthy)
         (app.screen!![0] as WNode.Element).handlers["onTap"]!!.run(env, emptyList())
-        assertTrue(app.back!!(env).truthy)
+        assertTrue(app.back(env).truthy)
         assertEquals("tar", app.screenTitle!!(env).toString())
         app.onBack!!.run(env, emptyList())
-        assertFalse(app.back!!(env).truthy)
+        assertFalse(app.back(env).truthy)
         assertNull(Compiler.compile("app {\n meta { owl: 8 }\n Text { text: 1 } }").onBack)
     }
 

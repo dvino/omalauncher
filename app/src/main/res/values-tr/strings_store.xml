@@ -16,13 +16,10 @@
     <string name="store_kind_keybar">tuş çubuğu</string>
 
     <string name="store_pick_widget">ne yüklediğini ve çalıştırdığını görmek için bir widget seç</string>
-    <string name="store_pick_face">ne yüklediğini ve çalıştırdığını görmek için bir tam ekran widget seç</string>
     <string name="store_pick_app">ne yüklediğini ve çalıştırdığını görmek için bir uygulama seç</string>
     <string name="store_pick_panel">ne yüklediğini ve çalıştırdığını görmek için bir panel seç</string>
-    <string name="store_pick_keybar">ne yüklediğini ve çalıştırdığını görmek için bir tuş çubuğu seç</string>
     <string name="store_kind_strips">şeritler</string>
     <string name="store_kind_strip">şerit</string>
-    <string name="store_pick_strip">ne yüklediğini ve çalıştırdığını görmek için bir şerit seç</string>
 
     <string name="store_search">%2$s içinde ara (%1$d)</string>
     <string name="store_tab_all">tümü</string>
