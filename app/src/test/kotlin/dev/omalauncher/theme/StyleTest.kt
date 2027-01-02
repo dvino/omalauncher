@@ -81,6 +81,14 @@ class StyleTest {
         assertTrue(decoded.problems.last().startsWith("home.tiles: not a setting"))
     }
 
+    @Test fun aTopLevelSettingUnderASectionSaysWhereItGoes() {
+        val parsed = Toml.parse("theme = \"redshift\"\n\n[gestures]\nswipe-down = \"controls.owl\"\nbackground = \"b.jpg\"\n")
+        val decoded = StyleFile.decode(parsed)
+        assertEquals(listOf("gestures.background: not a setting; background goes above the first [section] of style.toml, and this line sits under [gestures]"), decoded.problems)
+        assertEquals(null, decoded.style[Style.BACKGROUND])
+        assertEquals("controls.owl", decoded.style[Style.SWIPE_DOWN])
+    }
+
     @Test fun outOfPresetValuesAreFine() {
         val t = linkedMapOf<String, Any>("corners.scale" to 0.75, "terminal.text" to 13.0, "navigation-bar.border" to "none", "status-bar.background" to "Accent")
         val decoded = StyleFile.decode(t)

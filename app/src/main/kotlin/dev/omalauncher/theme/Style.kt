@@ -365,7 +365,13 @@ object StyleFile {
             if (key == VERSION_KEY) continue
             val setting = byKey[key]
             if (setting == null) {
-                problems += "$key: not a setting; see defaults.toml"
+                val name = key.substringAfterLast('.')
+                problems +=
+                    if (name != key && name in byKey) {
+                        "$key: not a setting; $name goes above the first [section] of style.toml, and this line sits under [${key.substringBeforeLast('.')}]"
+                    } else {
+                        "$key: not a setting; see defaults.toml"
+                    }
                 continue
             }
             try {

@@ -284,6 +284,7 @@ private fun DesktopScreen(
                                 .leavesWith(state)
                                 .homeSwipe(runtime, state, enabled = !locked)
                                 .lockedTaps(locked)
+                                .homeMenuOnHold(state)
                                 .focusRequester(state.stripEntry)
                                 .focusGroup(),
                             home = state.homeEntry,
