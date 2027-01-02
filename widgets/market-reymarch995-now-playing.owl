@@ -1,0 +1,835 @@
+widget "now-playing-plus" {
+  size: 6x2
+  minSize: 3x2
+  padding: 0
+  fps: 30
+  requires { pacman: [] }
+  meta { description: "A configurable player tile with album art, playback controls, title scrolling, app placement, and album color blending."; version: "1.8.0"; license: "MIT"; category: "media"; owl: 19 }
+
+  // The widget's own text in the phone's language. Tracks, artists and apps come as they are.
+  strings {
+    en {
+      title: "now playing"; nothing: "nothing playing"; start: "start music in any app"
+      allow: "Allow notification access so the launcher can see what's playing. Tap to open the setting."
+      settings: "Now Playing Settings ✚"; more: "More options →"; first: "← First options"; done: "Done"
+      presetTitle: "Apply preset"; presetHint: "Choose a built-in settings preset."; clear: "Clear"; fade: "Fade"
+      appTitle: "App indicator"; appHint: "Choose where the current player name appears."
+      above: "Above artist"; rightOf: "Right of artist"; edge: "At right edge"; hidden: "Hidden"
+      colorTitle: "Artist and duration color"; colorHint: "Choose white or muted for the artist and time labels."; white: "White"; dim: "Muted"
+      gearTitle: "Settings button position"; gearHint: "Choose where the gear sits relative to the player."
+      gearLeft: "Left of app indicator"; gearRight: "Right of app indicator"; gearArt: "Bottom left of album art"
+      scrollTitle: "Title scrolling"; scrollHint: "Lower spacing brings the next repeat in sooner, without overlapping the title."
+      enabled: "Enabled"; disabled: "Disabled"; spacing: "Repeat spacing"
+      blendTitle: "Album color blend"; blendHint: "Fade album art colors into the widget background from left to right."
+      artVisibility: "Album art visibility"; widgetBlend: "Widget background blend"
+    }
+    id {
+      title: "sedang diputar"; nothing: "tidak ada yang diputar"; start: "putar musik di aplikasi apa saja"
+      allow: "Izinkan akses notifikasi agar launcher bisa melihat apa yang diputar. Ketuk untuk membuka setelan."
+      settings: "Setelan Pemutar ✚"; more: "Opsi lainnya →"; first: "← Opsi pertama"; done: "Selesai"
+      presetTitle: "Terapkan preset"; presetHint: "Pilih preset setelan bawaan."; clear: "Jelas"; fade: "Pudar"
+      appTitle: "Indikator aplikasi"; appHint: "Pilih tempat nama pemutar saat ini muncul."
+      above: "Di atas artis"; rightOf: "Kanan artis"; edge: "Di tepi kanan"; hidden: "Tersembunyi"
+      colorTitle: "Warna artis dan durasi"; colorHint: "Pilih putih atau redup untuk label artis dan waktu."; white: "Putih"; dim: "Redup"
+      gearTitle: "Posisi tombol setelan"; gearHint: "Pilih letak roda gigi terhadap pemutar."
+      gearLeft: "Kiri indikator aplikasi"; gearRight: "Kanan indikator aplikasi"; gearArt: "Kiri bawah sampul album"
+      scrollTitle: "Gulir judul"; scrollHint: "Jarak lebih kecil memunculkan ulangan berikutnya lebih cepat, tanpa menimpa judul."
+      enabled: "Aktif"; disabled: "Nonaktif"; spacing: "Jarak ulangan"
+      blendTitle: "Paduan warna album"; blendHint: "Pudarkan warna sampul album ke latar widget dari kiri ke kanan."
+      artVisibility: "Visibilitas sampul album"; widgetBlend: "Paduan latar widget"
+    }
+    es {
+      title: "sonando ahora"; nothing: "no suena nada"; start: "pon música en cualquier app"
+      allow: "Permite el acceso a las notificaciones para que el launcher vea qué está sonando. Toca para abrir la configuración."
+      settings: "Ajustes del reproductor ✚"; more: "Más opciones →"; first: "← Primeras opciones"; done: "Listo"
+      presetTitle: "Aplicar preajuste"; presetHint: "Elige un preajuste integrado."; clear: "Nítido"; fade: "Difuminado"
+      appTitle: "Indicador de app"; appHint: "Elige dónde aparece el nombre del reproductor actual."
+      above: "Sobre el artista"; rightOf: "A la derecha del artista"; edge: "En el borde derecho"; hidden: "Oculto"
+      colorTitle: "Color de artista y duración"; colorHint: "Elige blanco o atenuado para el artista y los tiempos."; white: "Blanco"; dim: "Atenuado"
+      gearTitle: "Posición del botón de ajustes"; gearHint: "Elige dónde va el engranaje respecto al reproductor."
+      gearLeft: "A la izquierda del indicador"; gearRight: "A la derecha del indicador"; gearArt: "Abajo a la izquierda de la portada"
+      scrollTitle: "Desplazamiento del título"; scrollHint: "Con menos espacio, la repetición llega antes, sin solapar el título."
+      enabled: "Activado"; disabled: "Desactivado"; spacing: "Espacio entre repeticiones"
+      blendTitle: "Fusión de color del álbum"; blendHint: "Funde los colores de la portada con el fondo del widget, de izquierda a derecha."
+      artVisibility: "Visibilidad de la portada"; widgetBlend: "Fusión con el fondo del widget"
+    }
+    pt {
+      title: "tocando agora"; nothing: "nada tocando"; start: "toque música em qualquer app"
+      allow: "Permita o acesso às notificações para que o launcher veja o que está tocando. Toque para abrir as configurações."
+      settings: "Ajustes do player ✚"; more: "Mais opções →"; first: "← Primeiras opções"; done: "Pronto"
+      presetTitle: "Aplicar predefinição"; presetHint: "Escolha uma predefinição de ajustes."; clear: "Nítido"; fade: "Desvanecido"
+      appTitle: "Indicador do app"; appHint: "Escolha onde aparece o nome do player atual."
+      above: "Acima do artista"; rightOf: "À direita do artista"; edge: "Na borda direita"; hidden: "Oculto"
+      colorTitle: "Cor do artista e da duração"; colorHint: "Escolha branco ou esmaecido para o artista e os tempos."; white: "Branco"; dim: "Esmaecido"
+      gearTitle: "Posição do botão de ajustes"; gearHint: "Escolha onde fica a engrenagem em relação ao player."
+      gearLeft: "À esquerda do indicador"; gearRight: "À direita do indicador"; gearArt: "Canto inferior esquerdo da capa"
+      scrollTitle: "Rolagem do título"; scrollHint: "Menos espaço traz a próxima repetição mais cedo, sem sobrepor o título."
+      enabled: "Ativado"; disabled: "Desativado"; spacing: "Espaço entre repetições"
+      blendTitle: "Mistura de cores do álbum"; blendHint: "Funde as cores da capa com o fundo do widget, da esquerda para a direita."
+      artVisibility: "Visibilidade da capa"; widgetBlend: "Mistura com o fundo do widget"
+    }
+    de {
+      title: "läuft gerade"; nothing: "es läuft nichts"; start: "starte musik in einer app"
+      allow: "Erlaube den Zugriff auf Benachrichtigungen, damit der Launcher sieht, was gerade läuft. Tippe, um die Einstellung zu öffnen."
+      settings: "Player-Einstellungen ✚"; more: "Mehr Optionen →"; first: "← Erste Optionen"; done: "Fertig"
+      presetTitle: "Voreinstellung anwenden"; presetHint: "Wähle eine eingebaute Voreinstellung."; clear: "Klar"; fade: "Verlauf"
+      appTitle: "App-Anzeige"; appHint: "Wähle, wo der Name des aktuellen Players erscheint."
+      above: "Über dem Künstler"; rightOf: "Rechts vom Künstler"; edge: "Am rechten Rand"; hidden: "Ausgeblendet"
+      colorTitle: "Farbe für Künstler und Dauer"; colorHint: "Wähle Weiß oder gedämpft für Künstler und Zeitangaben."; white: "Weiß"; dim: "Gedämpft"
+      gearTitle: "Position des Einstellungsknopfs"; gearHint: "Wähle, wo das Zahnrad neben dem Player sitzt."
+      gearLeft: "Links der App-Anzeige"; gearRight: "Rechts der App-Anzeige"; gearArt: "Unten links auf dem Cover"
+      scrollTitle: "Lauftext für den Titel"; scrollHint: "Weniger Abstand lässt die Wiederholung früher kommen, ohne den Titel zu überlappen."
+      enabled: "An"; disabled: "Aus"; spacing: "Abstand der Wiederholung"
+      blendTitle: "Albumfarben-Verlauf"; blendHint: "Lässt die Cover-Farben von links nach rechts in den Widget-Hintergrund übergehen."
+      artVisibility: "Sichtbarkeit des Covers"; widgetBlend: "Überblendung mit dem Hintergrund"
+    }
+    zh {
+      title: "正在播放"; nothing: "没有在播放"; start: "在任意应用里播放音乐"
+      allow: "允许访问通知，启动器才能看到正在播放什么。点按打开设置。"
+      settings: "播放器设置 ✚"; more: "更多选项 →"; first: "← 第一页"; done: "完成"
+      presetTitle: "应用预设"; presetHint: "选择一个内置的设置预设。"; clear: "清晰"; fade: "渐隐"
+      appTitle: "应用标识"; appHint: "选择当前播放器名称显示的位置。"
+      above: "艺人上方"; rightOf: "艺人右侧"; edge: "最右侧"; hidden: "隐藏"
+      colorTitle: "艺人和时长颜色"; colorHint: "为艺人和时间标签选择白色或暗色。"; white: "白色"; dim: "暗色"
+      gearTitle: "设置按钮位置"; gearHint: "选择齿轮相对于播放器的位置。"
+      gearLeft: "应用标识左侧"; gearRight: "应用标识右侧"; gearArt: "专辑封面左下角"
+      scrollTitle: "标题滚动"; scrollHint: "间距越小，下一次重复出现得越早，且不会与标题重叠。"
+      enabled: "已开启"; disabled: "已关闭"; spacing: "重复间距"
+      blendTitle: "专辑色彩融合"; blendHint: "让专辑封面的颜色从左到右融入小组件背景。"
+      artVisibility: "专辑封面可见度"; widgetBlend: "小组件背景融合"
+    }
+    ru {
+      title: "сейчас играет"; nothing: "ничего не играет"; start: "включите музыку в любом приложении"
+      allow: "Разрешите доступ к уведомлениям, чтобы лаунчер видел, что играет. Нажмите, чтобы открыть настройки."
+      settings: "Настройки плеера ✚"; more: "Ещё варианты →"; first: "← К началу"; done: "Готово"
+      presetTitle: "Применить пресет"; presetHint: "Выберите встроенный набор настроек."; clear: "Чёткий"; fade: "Затухание"
+      appTitle: "Индикатор приложения"; appHint: "Выберите, где показывать название текущего плеера."
+      above: "Над исполнителем"; rightOf: "Справа от исполнителя"; edge: "У правого края"; hidden: "Не показывать"
+      colorTitle: "Цвет исполнителя и времени"; colorHint: "Белый или приглушённый цвет для исполнителя и времени."; white: "Белый"; dim: "Приглушённый"
+      gearTitle: "Положение кнопки настроек"; gearHint: "Выберите, где стоит шестерёнка относительно плеера."
+      gearLeft: "Слева от индикатора"; gearRight: "Справа от индикатора"; gearArt: "Внизу слева на обложке"
+      scrollTitle: "Прокрутка названия"; scrollHint: "Чем меньше отступ, тем раньше начинается повтор, не наезжая на название."
+      enabled: "Включено"; disabled: "Выключено"; spacing: "Отступ повтора"
+      blendTitle: "Смешение цветов альбома"; blendHint: "Плавно переводит цвета обложки в фон виджета слева направо."
+      artVisibility: "Видимость обложки"; widgetBlend: "Смешение с фоном виджета"
+    }
+    ja {
+      title: "再生中"; nothing: "再生していません"; start: "好きなアプリで音楽を再生してください"
+      allow: "再生中の曲をランチャーが表示できるよう、通知へのアクセスを許可してください。タップすると設定が開きます。"
+      settings: "プレーヤー設定 ✚"; more: "その他の選択肢 →"; first: "← 最初に戻る"; done: "完了"
+      presetTitle: "プリセットを適用"; presetHint: "内蔵の設定プリセットを選びます。"; clear: "クリア"; fade: "フェード"
+      appTitle: "アプリ表示"; appHint: "再生中のアプリ名を表示する位置を選びます。"
+      above: "アーティストの上"; rightOf: "アーティストの右"; edge: "右端"; hidden: "非表示"
+      colorTitle: "アーティストと時間の色"; colorHint: "アーティスト名と時間を白か控えめな色で表示します。"; white: "白"; dim: "控えめ"
+      gearTitle: "設定ボタンの位置"; gearHint: "プレーヤーに対する歯車の位置を選びます。"
+      gearLeft: "アプリ表示の左"; gearRight: "アプリ表示の右"; gearArt: "アルバムアートの左下"
+      scrollTitle: "タイトルのスクロール"; scrollHint: "間隔を狭くすると、タイトルに重ならずに次の繰り返しが早く来ます。"
+      enabled: "オン"; disabled: "オフ"; spacing: "繰り返しの間隔"
+      blendTitle: "アルバムカラーのブレンド"; blendHint: "アルバムアートの色を左から右へウィジェットの背景になじませます。"
+      artVisibility: "アルバムアートの濃さ"; widgetBlend: "ウィジェット背景のブレンド"
+    }
+    uk {
+      title: "зараз грає"; nothing: "нічого не грає"; start: "увімкніть музику в будь-якому додатку"
+      allow: "Надайте доступ до сповіщень, щоб лаунчер бачив, що грає. Торкніться, щоб відкрити налаштування."
+      settings: "Налаштування плеєра ✚"; more: "Більше варіантів →"; first: "← На початок"; done: "Готово"
+      presetTitle: "Застосувати пресет"; presetHint: "Виберіть вбудований набір налаштувань."; clear: "Чіткий"; fade: "Згасання"
+      appTitle: "Індикатор додатка"; appHint: "Виберіть, де показувати назву поточного плеєра."
+      above: "Над виконавцем"; rightOf: "Праворуч від виконавця"; edge: "Біля правого краю"; hidden: "Не показувати"
+      colorTitle: "Колір виконавця й тривалості"; colorHint: "Білий або приглушений колір для виконавця й часу."; white: "Білий"; dim: "Приглушений"
+      gearTitle: "Положення кнопки налаштувань"; gearHint: "Виберіть, де стоїть шестірня відносно плеєра."
+      gearLeft: "Ліворуч від індикатора"; gearRight: "Праворуч від індикатора"; gearArt: "Унизу ліворуч на обкладинці"
+      scrollTitle: "Прокручування назви"; scrollHint: "Що менший відступ, то раніше починається повтор, не наїжджаючи на назву."
+      enabled: "Увімкнено"; disabled: "Вимкнено"; spacing: "Відступ повтору"
+      blendTitle: "Змішування кольорів альбому"; blendHint: "Плавно переводить кольори обкладинки у фон віджета зліва направо."
+      artVisibility: "Видимість обкладинки"; widgetBlend: "Змішування з фоном віджета"
+    }
+    fr {
+      title: "en lecture"; nothing: "rien en lecture"; start: "mets de la musique dans une appli"
+      allow: "Autorise l’accès aux notifications pour que le launcher voie ce qui passe. Touche pour ouvrir le réglage."
+      settings: "Réglages du lecteur ✚"; more: "Plus d’options →"; first: "← Premières options"; done: "OK"
+      presetTitle: "Appliquer un préréglage"; presetHint: "Choisis un préréglage intégré."; clear: "Net"; fade: "Fondu"
+      appTitle: "Indicateur d’appli"; appHint: "Choisis où s’affiche le nom du lecteur en cours."
+      above: "Au-dessus de l’artiste"; rightOf: "À droite de l’artiste"; edge: "Au bord droit"; hidden: "Masqué"
+      colorTitle: "Couleur de l’artiste et de la durée"; colorHint: "Blanc ou atténué pour l’artiste et les temps."; white: "Blanc"; dim: "Atténué"
+      gearTitle: "Position du bouton réglages"; gearHint: "Choisis où se place l’engrenage par rapport au lecteur."
+      gearLeft: "À gauche de l’indicateur"; gearRight: "À droite de l’indicateur"; gearArt: "En bas à gauche de la pochette"
+      scrollTitle: "Défilement du titre"; scrollHint: "Moins d’espacement fait revenir la répétition plus tôt, sans chevaucher le titre."
+      enabled: "Activé"; disabled: "Désactivé"; spacing: "Espacement de répétition"
+      blendTitle: "Fondu des couleurs de l’album"; blendHint: "Fond les couleurs de la pochette dans le fond du widget, de gauche à droite."
+      artVisibility: "Visibilité de la pochette"; widgetBlend: "Fondu avec le fond du widget"
+    }
+    tr {
+      title: "şimdi çalıyor"; nothing: "çalan bir şey yok"; start: "herhangi bir uygulamada müzik başlat"
+      allow: "Neyin çaldığını görmek için bildirim erişimine izin ver. Ayarı açmak için dokun."
+      settings: "Oynatıcı ayarları ✚"; more: "Diğer seçenekler →"; first: "← İlk seçenekler"; done: "Tamam"
+      presetTitle: "Hazır ayar uygula"; presetHint: "Yerleşik bir hazır ayar seç."; clear: "Net"; fade: "Geçişli"
+      appTitle: "Uygulama göstergesi"; appHint: "Çalan oynatıcının adının nerede görüneceğini seç."
+      above: "Sanatçının üstünde"; rightOf: "Sanatçının sağında"; edge: "Sağ kenarda"; hidden: "Gizli"
+      colorTitle: "Sanatçı ve süre rengi"; colorHint: "Sanatçı ve süre etiketleri için beyaz ya da soluk seç."; white: "Beyaz"; dim: "Soluk"
+      gearTitle: "Ayar düğmesinin yeri"; gearHint: "Çarkın oynatıcıya göre nerede duracağını seç."
+      gearLeft: "Uygulama göstergesinin solunda"; gearRight: "Uygulama göstergesinin sağında"; gearArt: "Albüm kapağının sol altında"
+      scrollTitle: "Başlık kaydırma"; scrollHint: "Daha az boşluk, başlığın üstüne binmeden sonraki tekrarı daha erken getirir."
+      enabled: "Açık"; disabled: "Kapalı"; spacing: "Tekrar boşluğu"
+      blendTitle: "Albüm rengi karışımı"; blendHint: "Albüm kapağının renklerini soldan sağa widget arka planına karıştırır."
+      artVisibility: "Albüm kapağı görünürlüğü"; widgetBlend: "Widget arka plan karışımı"
+    }
+    it {
+      title: "in riproduzione"; nothing: "niente in riproduzione"; start: "avvia la musica in un’app"
+      allow: "Consenti l’accesso alle notifiche perché il launcher veda cosa suona. Tocca per aprire l’impostazione."
+      settings: "Impostazioni del player ✚"; more: "Altre opzioni →"; first: "← Prime opzioni"; done: "Fatto"
+      presetTitle: "Applica preset"; presetHint: "Scegli un preset di impostazioni integrato."; clear: "Nitido"; fade: "Sfumato"
+      appTitle: "Indicatore app"; appHint: "Scegli dove compare il nome del player attuale."
+      above: "Sopra l’artista"; rightOf: "A destra dell’artista"; edge: "Sul bordo destro"; hidden: "Nascosto"
+      colorTitle: "Colore di artista e durata"; colorHint: "Bianco o attenuato per artista e tempi."; white: "Bianco"; dim: "Attenuato"
+      gearTitle: "Posizione del pulsante impostazioni"; gearHint: "Scegli dove sta l’ingranaggio rispetto al player."
+      gearLeft: "A sinistra dell’indicatore"; gearRight: "A destra dell’indicatore"; gearArt: "In basso a sinistra sulla copertina"
+      scrollTitle: "Scorrimento del titolo"; scrollHint: "Meno spazio fa tornare prima la ripetizione, senza sovrapporsi al titolo."
+      enabled: "Attivo"; disabled: "Disattivo"; spacing: "Spazio tra le ripetizioni"
+      blendTitle: "Fusione colori dell’album"; blendHint: "Sfuma i colori della copertina nello sfondo del widget, da sinistra a destra."
+      artVisibility: "Visibilità della copertina"; widgetBlend: "Fusione con lo sfondo del widget"
+    }
+  }
+
+  // {available, playing, title, artist, album, app, package, position, duration, art}.
+  // Android only shares other apps' sessions with notification access; without it, available is false.
+  source m = android.media
+  // Fade is the initial setup; persisted choices take precedence on existing installs.
+  state appPlacement = "farRight" persist
+  state settingsSide = "artBottomLeft" persist
+  state albumBlendEnabled = true persist
+  state blendStrength = 90 persist
+  state widgetBlendStrength = 120 persist
+  state titleScrollEnabled = true persist
+  state titleRepeatGap = 0 persist
+  state trackTextWhite = true persist
+  state optionPages = {app: 0, settings: 0, preset: 0}
+  state optionDrag = 0
+
+  // Fixed, shareable snapshots. Add another entry to extend the preset strip.
+  let presetBase = {appPlacement: "farRight", settingsSide: "artBottomLeft", albumBlendEnabled: true, blendStrength: 90, titleScrollEnabled: true, titleRepeatGap: 0, trackTextWhite: true}
+  let presets = [
+    merge(presetBase, {label: str.clear, value: "1", widgetBlendStrength: 40}),
+    merge(presetBase, {label: str.fade, value: "2", widgetBlendStrength: 120})
+  ]
+  let repeatGap = clamp(titleRepeatGap, 0, 96)
+  let matchedPreset = find(presets, p => p.appPlacement == appPlacement && p.settingsSide == settingsSide && p.albumBlendEnabled == albumBlendEnabled && p.blendStrength == blendStrength && p.widgetBlendStrength == widgetBlendStrength && p.titleScrollEnabled == titleScrollEnabled && p.titleRepeatGap == repeatGap && p.trackTextWhite == trackTextWhite)
+  let trackTextColor = trackTextWhite ? foreground : muted
+  let settingsFeatures = ["preset", "appIndicator", "trackColor", "settingsPosition", "titleScroll", "albumBlend"]
+  let isPlaying = m.playing == true
+  let playbackKnown = m.playing == true || m.playing == false
+  let appName = lower(m.app ?? "")
+  let appIndicator = playbackKnown ? (isPlaying ? "▶ " : "Ⅱ ") : ""
+  let appLabel = appName == "" ? "" : appIndicator + appName
+  // Reserve the complete app label and icon before giving the artist the remaining row.
+  let appLineWidth = len(appLabel) * 9 + 2
+  let has = m != null && m.title != null
+  let allowed = m == null || m.available != false
+  let dur = max(0, num(m.duration, 0))
+  let pos = dur > 0 ? clamp(num(m.position, 0), 0, dur) : max(0, num(m.position, 0))
+  let narrow = tileWidth != null && tileWidth < 290
+  let tight = tileWidth != null && tileWidth < 348
+  let art = clamp((tileHeight ?? 130) - 26, 40, 132)
+  // A tile taller than wide (landscape home screen, or a tall portrait tile) stacks
+  // art, text and controls vertically instead of side by side.
+  let tall = tileWidth != null && tileHeight != null && tileHeight > tileWidth * 1.3
+  // Too short to stack everything: small art, the title on two lines, no album and no times.
+  let shortStack = tall && tileHeight < 280
+  let tallArt = shortStack ? 40 : tall ? clamp(min(tileWidth - 26, tileHeight * 0.45), 40, 240) : 0
+
+  component Clock(s) {
+    let seconds = floor(max(0, num(s, 0)))
+    let timeText = "${floor(seconds / 60)}:${pad(seconds % 60, 2, "0")}"
+    Box {
+      width: len(timeText) * 9 + 2
+      Text { text: timeText; style: label; color: alpha(color0, 0.48); font: mono; maxLines: 1; offset: [1, 1] }
+      Text { text: timeText; style: label; color: trackTextColor; font: mono; maxLines: 1 }
+    }
+  }
+
+  // Drawn, not glyphs: the launcher's icon font only carries weather symbols. Paths need an
+  // explicit fill: to be filled. Play/pause is a solid disc with the glyph in the background color.
+  component Control(kind, big = false, compact = false) {
+    Box {
+      size: compact ? (big ? 34 : 28) : (big ? 38 : 32)
+      onTap: media(kind)
+      Canvas {
+        let cx = width / 2
+        let cy = height / 2
+        let d = min(width, height)
+        if kind == "toggle" {
+          circle(cx, cy, d / 2, fill: foreground)
+          if isPlaying {
+            rect(cx - d * 0.15, cy - d * 0.18, d * 0.11, d * 0.36, radius: d * 0.03, fill: background)
+            rect(cx + d * 0.04, cy - d * 0.18, d * 0.11, d * 0.36, radius: d * 0.03, fill: background)
+          } else {
+            // The triangle's centroid sits right of its box: nudge it so it looks centered.
+            path([[cx - d * 0.12, cy - d * 0.2], [cx + d * 0.21, cy], [cx - d * 0.12, cy + d * 0.2]], closed: true, fill: background)
+          }
+        } else {
+          let dir = kind == "next" ? 1 : -1
+          path([[cx - d * 0.19 * dir, cy - d * 0.2], [cx + d * 0.1 * dir, cy], [cx - d * 0.19 * dir, cy + d * 0.2]], closed: true, fill: foreground)
+          rect(dir > 0 ? cx + d * 0.1 : cx - d * 0.18, cy - d * 0.2, d * 0.08, d * 0.4, radius: d * 0.03, fill: foreground)
+        }
+      }
+    }
+  }
+
+  component SettingsButton() {
+    Box {
+      size: 22
+      radius: 11
+      background: alpha(background, 0.72)
+      onTap: screen()
+      Canvas {
+        let cx = width / 2
+        let cy = height / 2
+        for i in range(8) {
+          rotate(i * 45, cx, cy) {
+            rect(cx - 1.2, cy - 7, 2.4, 3.5, radius: 0.7, fill: muted)
+          }
+        }
+        circle(cx, cy, 4.5, fill: muted)
+        circle(cx, cy, 1.8, fill: background)
+      }
+    }
+  }
+
+  component Art(src, d) {
+    Box {
+      size: d
+      // Rounded as much as the launcher's corner style: square on edge, 8dp on round.
+      radius: 8 * corners
+      clip: true
+      align: center
+      if src != null {
+        Image { src: src; fit: cover; fill: true; onTap: media("open") }
+      } else {
+        // Gradients only fill inside a Canvas, not as a background.
+        Canvas {
+          onTap: media("open")
+          rect(0, 0, width, height, fill: linear(0, 0, width, height, [alpha(accent, 0.55), alpha(magenta, 0.35)]))
+          text("♪", width / 2, height / 2, size: d * 0.45, align: center, color: alpha(foreground, 0.85))
+        }
+      }
+      if settingsSide == "artBottomLeft" {
+        Box {
+          fill: true
+          align: bottomStart
+          padding: 6
+          SettingsButton { }
+        }
+      }
+    }
+  }
+
+  component ShadowText(s, tint, maxLines = 1, isSmall = false, isBody = false, bold = false, subtle = false, textAlign = "start") {
+    let textStyle = isBody ? "body" : isSmall ? "small" : "label"
+    Box {
+      fill: width
+      onTap: media("open")
+      Text { text: s; style: textStyle; align: textAlign; bold: bold; color: alpha(color0, subtle ? 0.48 : 0.95); maxLines: maxLines; offset: subtle ? [1, 1] : [2, 2] }
+      Text { text: s; style: textStyle; align: textAlign; bold: bold; color: tint; maxLines: maxLines }
+    }
+  }
+
+  component PlaybackIcon(playing) {
+    Canvas {
+      width: 14
+      height: 14
+      if playing {
+        path([[4, 1.5], [12, 7], [4, 12.5]], closed: true, fill: accent)
+      } else {
+        rect(2.5, 1.5, 3.5, 11, radius: 1, fill: muted)
+        rect(8, 1.5, 3.5, 11, radius: 1, fill: muted)
+      }
+    }
+  }
+
+  // Keep this row static; continuous animation costs battery while the tile is visible.
+  component AppLine(rightAligned = false) {
+    if rightAligned {
+      // A single text run keeps the icon beside the name when aligned to the edge.
+      ShadowText { s: appLabel; tint: isPlaying ? accent : muted; maxLines: 1; subtle: true; textAlign: "end" }
+    } else {
+      Row {
+        align: center
+        gap: 6
+        if playbackKnown { PlaybackIcon { playing: isPlaying } }
+        ShadowText { s: appName; tint: isPlaying ? accent : muted; maxLines: 1; subtle: true; weight: 1 }
+      }
+    }
+  }
+
+  // One text run keeps the app beside the artist, with both shadow layers aligned.
+  component InlineArtistLine(maxLines = 1) {
+    let artist = m.artist ?? ""
+    let suffix = appLabel == "" ? "" : "  ${appLabel}"
+    Box {
+      fill: width
+      onTap: media("open")
+      Text { text: artist + suffix; style: small; color: alpha(color0, 0.48); maxLines: maxLines; offset: [1, 1] }
+      Text {
+        style: small
+        maxLines: maxLines
+        spans: [{text: artist, color: trackTextColor}, {text: suffix, color: isPlaying ? accent : muted}]
+      }
+    }
+  }
+
+  component SettingsDivider() {
+    Box {
+      height: 1
+      fill: width
+      background: alpha(muted, 0.2)
+    }
+  }
+
+  component MenuOption(label, value, selected, group) {
+    Column {
+      align: center
+      justify: center
+      gap: 6
+      padding: [12, 8]
+      height: 120
+      clip: true
+      fill: width
+      background: selected ? alpha(accent, 0.14) : surface
+      border: 1
+      borderColor: selected ? accent : border
+      radius: 8 * corners
+      onTap: {
+        if group == "app" { appPlacement = value }
+        else if group == "settings" { settingsSide = value }
+        else if group == "preset" {
+          let preset = find(presets, p => p.value == value)
+          if preset != null {
+            appPlacement = preset.appPlacement
+            settingsSide = preset.settingsSide
+            albumBlendEnabled = preset.albumBlendEnabled
+            blendStrength = preset.blendStrength
+            widgetBlendStrength = preset.widgetBlendStrength
+            titleScrollEnabled = preset.titleScrollEnabled
+            titleRepeatGap = preset.titleRepeatGap
+            trackTextWhite = preset.trackTextWhite
+          }
+        }
+      }
+      Text { text: selected ? "●" : "○"; color: selected ? accent : muted }
+      Text { text: label; style: body; maxLines: 3 }
+    }
+  }
+
+  component OptionStrip(group, options, selected) {
+    let viewport = max(1, (screenWidth ?? 320) - 48)
+    let pageCount = ceil(count(options) / 2)
+    let maxPage = max(0, pageCount - 1)
+    let page = clamp(num(get(optionPages, group), 0), 0, maxPage)
+    let cardWidth = min(130, max(1, (viewport - 8) / 2))
+    Column {
+      gap: 5
+      Box {
+        width: viewport
+        height: 120
+        clip: true
+        drag: horizontal
+        onDrag: optionDrag = optionDrag + dx
+        onDragEnd: {
+          if abs(optionDrag) > 20 || abs(vx) > 200 {
+            let direction = abs(optionDrag) > 20 ? optionDrag : vx
+            optionPages = set(optionPages, group, clamp(page + (direction < 0 ? 1 : -1), 0, maxPage))
+          }
+          optionDrag = 0
+        }
+        Row {
+          fill: width
+          height: 120
+          gap: 8
+          for option, i in options key option.value {
+            if floor(i / 2) == page {
+              MenuOption {
+                width: cardWidth
+                label: option.label
+                value: option.value
+                selected: selected == option.value
+                group: group
+              }
+            }
+          }
+        }
+      }
+      if maxPage > 0 {
+        Canvas {
+          width: viewport
+          height: 4
+          onTap: optionPages = set(optionPages, group, round(clamp(x / viewport, 0, 1) * maxPage))
+          let thumbWidth = width / pageCount
+          let thumbX = page / maxPage * (width - thumbWidth)
+          rect(0, 0, width, height, radius: 2, fill: alpha(muted, 0.3))
+          rect(thumbX, 0, thumbWidth, height, radius: 2, fill: accent)
+        }
+        Row {
+          fill: width
+          justify: end
+          Button {
+            text: page < maxPage ? str.more : str.first
+            onTap: {
+              optionPages = set(optionPages, group, page < maxPage ? page + 1 : 0)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Keep short titles still; scroll longer ones inside a clipped row.
+  component ScrollingTitle(s) {
+    Box {
+      let size = 21
+      // Canvas has no text measurement; estimate once per title or gap change, not per frame.
+      let textWidth = max(len(s) * size * 0.62, size)
+      let cycle = textWidth + repeatGap
+      height: 30
+      fill: width
+      clip: true
+      onTap: media("open")
+      Canvas {
+        fill: true
+        clip(0, 0, width, height) {
+          if titleScrollEnabled && isPlaying && textWidth > width {
+            let x = (cycle - (time * 24) % cycle) % cycle
+            text(s, x + 1, height / 2 + 1, size: size, align: start, bold: true, color: alpha(color0, 0.48))
+            text(s, x - cycle + 1, height / 2 + 1, size: size, align: start, bold: true, color: alpha(color0, 0.48))
+            text(s, x, height / 2, size: size, align: start, bold: true, color: foreground)
+            text(s, x - cycle, height / 2, size: size, align: start, bold: true, color: foreground)
+          } else {
+            text(s, 1, height / 2 + 1, size: size, align: start, bold: true, color: alpha(color0, 0.48))
+            text(s, 0, height / 2, size: size, align: start, bold: true, color: foreground)
+          }
+        }
+      }
+    }
+  }
+
+  component EmptyState(stacked) {
+    if stacked {
+      Column {
+        gap: 10
+        Art { src: null; d: tallArt }
+        ShadowText { s: str.nothing; tint: muted; isBody: true }
+        ShadowText { s: str.start; tint: muted; maxLines: 2; isSmall: true }
+      }
+    } else if narrow && (tileWidth ?? 999) < 230 {
+      // No room for words beside the art: they go under a small one.
+      Column {
+        gap: 4
+        Art { src: null; d: 40 }
+        ShadowText { s: str.nothing; tint: muted; isBody: true }
+        ShadowText { s: str.start; tint: muted; maxLines: 1; isSmall: true }
+      }
+    } else {
+      Row {
+        align: center
+        gap: 12
+        Art { src: null; d: art }
+        Column {
+          weight: 1
+          gap: 2
+          ShadowText { s: str.nothing; tint: muted; isBody: true }
+          ShadowText { s: str.start; tint: muted; maxLines: 1; isSmall: true }
+        }
+      }
+    }
+  }
+
+  component TrackDetails(stacked) {
+    Column {
+      gap: 2
+      Row {
+        align: center
+        gap: 8
+        if settingsSide == "left" || (settingsSide == "artBottomLeft" && !stacked && narrow) {
+          SettingsButton { }
+        }
+        if appPlacement == "top" {
+          AppLine { weight: 1 }
+        } else if !stacked {
+          ScrollingTitle { s: m.title; weight: 1 }
+        } else {
+          Spacer { weight: 1 }
+        }
+        if settingsSide == "right" {
+          SettingsButton { }
+        }
+      }
+      if stacked {
+        ShadowText { s: m.title; tint: foreground; maxLines: shortStack ? 2 : 3; isBody: true; bold: true; subtle: true }
+        if shortStack {
+          ShadowText { s: m.artist ?? ""; tint: trackTextColor; maxLines: 1; isSmall: true; subtle: true }
+        } else if tileWidth < 170 && appPlacement == "farRight" {
+          // side by side they'd leave the artist a few letters
+          ShadowText { s: m.artist ?? ""; tint: trackTextColor; maxLines: 2; isSmall: true; subtle: true }
+          ShadowText { s: appLabel; tint: isPlaying ? accent : muted; maxLines: 1; subtle: true }
+        } else if appPlacement == "right" {
+          InlineArtistLine { maxLines: 2 }
+        } else if appPlacement == "farRight" {
+          Row {
+            align: center
+            gap: 8
+            ShadowText { s: m.artist ?? ""; tint: trackTextColor; maxLines: 2; isSmall: true; weight: 1; subtle: true }
+            AppLine { rightAligned: true; width: appLineWidth }
+          }
+        } else {
+          ShadowText { s: m.artist ?? ""; tint: trackTextColor; maxLines: 2; isSmall: true; subtle: true }
+        }
+        if !shortStack { ShadowText { s: m.album ?? ""; tint: muted; maxLines: 1; isSmall: true } }
+      } else {
+        if appPlacement == "top" {
+          ScrollingTitle { s: m.title }
+        }
+        if appPlacement == "right" {
+          InlineArtistLine { }
+        } else if appPlacement == "farRight" {
+          Row {
+            align: center
+            gap: 8
+            ShadowText { s: m.artist ?? ""; tint: trackTextColor; maxLines: 1; isSmall: true; weight: 1; subtle: true }
+            AppLine { rightAligned: true; width: appLineWidth }
+          }
+        } else {
+          ShadowText { s: m.artist ?? ""; tint: trackTextColor; maxLines: 1; isSmall: true; subtle: true }
+        }
+      }
+    }
+  }
+
+  component ProgressBar() {
+    if dur > 0 {
+      Progress { value: pos; max: dur; color: accent; track: alpha(muted, 0.2) }
+    }
+  }
+
+  component TimeLabels(separator = false, spread = false) {
+    Row {
+      align: center
+      gap: 4
+      Clock { s: pos }
+      if separator {
+        Box {
+          width: 8
+          Text { text: "/"; style: label; color: alpha(color0, 0.48); offset: [1, 1] }
+          Text { text: "/"; style: label; color: alpha(trackTextColor, 0.5) }
+        }
+      }
+      if spread { Spacer { weight: 1 } }
+      Clock { s: dur }
+    }
+  }
+
+  component PlayerControls(showTime = false, centered = false, compact = false, tight = false) {
+    Row {
+      align: center
+      gap: tight ? 2 : 4
+      if showTime && !tight && dur > 0 {
+        TimeLabels { separator: true }
+      }
+      Spacer { weight: 1 }
+      Control { kind: "previous"; compact: compact }
+      Control { kind: "toggle"; big: true; compact: compact }
+      Control { kind: "next"; compact: compact }
+      if centered { Spacer { weight: 1 } }
+    }
+  }
+
+  component PresetSettings() {
+    Column {
+      gap: 6
+      Text { text: str.presetTitle; style: body; bold: true }
+      Text { text: str.presetHint; style: small; color: muted }
+      OptionStrip {
+        group: "preset"
+        selected: matchedPreset.value
+        options: presets
+      }
+    }
+  }
+
+  component AppIndicatorSettings() {
+    Column {
+      gap: 6
+      Text { text: str.appTitle; style: body; bold: true }
+      Text { text: str.appHint; style: small; color: muted }
+      OptionStrip {
+        group: "app"
+        selected: appPlacement
+        options: [
+          {label: str.above, value: "top"},
+          {label: str.rightOf, value: "right"},
+          {label: str.edge, value: "farRight"},
+          {label: str.hidden, value: "hidden"}
+        ]
+      }
+    }
+  }
+
+  component TrackColorSettings() {
+    Column {
+      gap: 6
+      Text { text: str.colorTitle; style: body; bold: true }
+      Text { text: str.colorHint; style: small; color: muted }
+      Button {
+        text: trackTextWhite ? str.white : str.dim
+        onTap: trackTextWhite = !trackTextWhite
+      }
+    }
+  }
+
+  component SettingsPositionSettings() {
+    Column {
+      gap: 6
+      Text { text: str.gearTitle; style: body; bold: true }
+      Text { text: str.gearHint; style: small; color: muted }
+      OptionStrip {
+        group: "settings"
+        selected: settingsSide
+        options: [
+          {label: str.gearLeft, value: "left"},
+          {label: str.gearRight, value: "right"},
+          {label: str.gearArt, value: "artBottomLeft"}
+        ]
+      }
+    }
+  }
+
+  component TitleScrollSettings() {
+    Column {
+      gap: 6
+      Text { text: str.scrollTitle; style: body; bold: true }
+      Text { text: str.scrollHint; style: small; color: muted }
+      Button {
+        text: titleScrollEnabled ? str.enabled : str.disabled
+        onTap: titleScrollEnabled = !titleScrollEnabled
+      }
+      Text { text: str.spacing; style: small; color: muted }
+      Row {
+        gap: 4
+        Button { text: "←"; width: 44; onTap: titleRepeatGap = max(repeatGap - 4, 0) }
+        Slider { value: repeatGap; min: 0; max: 96; step: 4; live: true; weight: 1; color: accent; track: alpha(muted, 0.2); onChange: titleRepeatGap = value }
+        Button { text: "→"; width: 44; onTap: titleRepeatGap = min(repeatGap + 4, 96) }
+        Box { width: 76; padding: 6; border: 1; borderColor: border; radius: 4 * corners; Text { text: "${repeatGap} dp"; style: small; align: center; maxLines: 1 } }
+      }
+    }
+  }
+
+  component AlbumBlendSettings() {
+    Column {
+      gap: 6
+      Text { text: str.blendTitle; style: body; bold: true }
+      Text { text: str.blendHint; style: small; color: muted }
+      Button {
+        text: albumBlendEnabled ? str.enabled : str.disabled
+        onTap: albumBlendEnabled = !albumBlendEnabled
+      }
+      Text { text: str.artVisibility; style: small; color: muted }
+      Row {
+        gap: 4
+        Button { text: "←"; width: 44; onTap: blendStrength = max(blendStrength - 5, 0) }
+        Slider { value: blendStrength; min: 0; max: 100; step: 5; live: true; weight: 1; color: accent; track: alpha(muted, 0.2); onChange: blendStrength = value }
+        Button { text: "→"; width: 44; onTap: blendStrength = min(blendStrength + 5, 100) }
+        Box { width: 64; padding: 6; border: 1; borderColor: border; radius: 4 * corners; Text { text: "${blendStrength}%"; style: small; align: center; maxLines: 1 } }
+      }
+      Text { text: str.widgetBlend; style: small; color: muted }
+      Row {
+        gap: 4
+        Button { text: "←"; width: 44; onTap: widgetBlendStrength = max(widgetBlendStrength - 5, 0) }
+        Slider { value: widgetBlendStrength; min: 0; max: 200; step: 5; live: true; weight: 1; color: accent; track: alpha(muted, 0.2); onChange: widgetBlendStrength = value }
+        Button { text: "→"; width: 44; onTap: widgetBlendStrength = min(widgetBlendStrength + 5, 200) }
+        Box { width: 64; padding: 6; border: 1; borderColor: border; radius: 4 * corners; Text { text: "${widgetBlendStrength}%"; style: small; align: center; maxLines: 1 } }
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    let widgetBlend = widgetBlendStrength / 100
+    if albumBlendEnabled && m.art != null {
+      Image { src: m.art; fit: cover; fill: true; opacity: blendStrength / 100 }
+      Canvas {
+        fill: true
+        rect(0, 0, width, height, fill: linear(0, 0, width, 0, [alpha(background, min(1, widgetBlend * 0.4)), alpha(background, min(1, widgetBlend * 0.7)), alpha(background, min(1, widgetBlend))]))
+      }
+    }
+    Box {
+      fill: true
+      padding: 12
+      if !allowed {
+        Column {
+          justify: center
+          gap: 6
+          onTap: media("open")
+          ShadowText { s: str.title; tint: muted }
+          ShadowText { s: str.allow; tint: foreground; maxLines: 3; isSmall: true }
+        }
+      } else {
+        if !has {
+          Box {
+            fill: true
+            EmptyState { stacked: tall }
+            if settingsSide != "artBottomLeft" {
+              Box { fill: true; align: settingsSide == "right" ? "topEnd" : "topStart"; SettingsButton { } }
+            }
+          }
+        } else {
+          if tall {
+            Column {
+              gap: shortStack ? 4 : 8
+              Art { src: m.art; d: tallArt }
+              TrackDetails { stacked: true }
+              Spacer { weight: 1 }
+              ProgressBar { }
+              if dur > 0 && !shortStack { TimeLabels { spread: true } }
+              PlayerControls { centered: true }
+            }
+          } else {
+            Row {
+              align: center
+              gap: 12
+              if !narrow {
+                Art { src: m.art; d: art }
+              }
+              Column {
+                weight: 1
+                gap: 2
+                TrackDetails { stacked: false }
+                Spacer { weight: 1 }
+                ProgressBar { }
+                if tight && dur > 0 {
+                  TimeLabels { spread: true }
+                }
+                PlayerControls { showTime: true; compact: narrow; centered: tight; tight: tight }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  screen {
+    title: str.settings
+    Column {
+      scroll: true
+      gap: 18
+      padding: 24
+      for feature, i in settingsFeatures key feature {
+        if i > 0 { SettingsDivider { } }
+        if feature == "preset" { PresetSettings { } }
+        if feature == "appIndicator" { AppIndicatorSettings { } }
+        if feature == "trackColor" { TrackColorSettings { } }
+        if feature == "settingsPosition" { SettingsPositionSettings { } }
+        if feature == "titleScroll" { TitleScrollSettings { } }
+        if feature == "albumBlend" { AlbumBlendSettings { } }
+      }
+      Button { text: str.done; onTap: close() }
+    }
+  }
+}

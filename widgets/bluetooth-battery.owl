@@ -1,0 +1,67 @@
+widget "bluetooth-battery" {
+  page: 1
+  order: 1
+  size: 3x1
+  minSize: 3x1
+  meta { owl: 38 }
+  padding: 6
+
+  source b = android.earbuds every 15s
+  source v = android.volume
+
+  asset budHL = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii00LjUgNi41IDIxIDExIj48ZyB0cmFuc2Zvcm09InJvdGF0ZSg5MCA2IDEyKSI+PHBhdGggZD0iTTYgM2E0IDQgMCAwIDEgNCA0djEyYTIgMiAwIDAgMS00IDB2LThhNSA1IDAgMCAxLTMuNzUtMS42OTNBMSAxIDAgMCAxIDIgOC42NDZWNS4zNTRhMSAxIDAgMCAxIC4yNS0uNjYxQTUgNSAwIDAgMSA2IDMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PC9zdmc+"
+  asset budHR = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii00LjUgNi41IDIxIDExIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiwwKSBzY2FsZSgtMSwxKSI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoOTAgNiAxMikiPjxwYXRoIGQ9Ik02IDNhNCA0IDAgMCAxIDQgNHYxMmEyIDIgMCAwIDEtNCAwdi04YTUgNSAwIDAgMS0zLjc1LTEuNjkzQTEgMSAwIDAgMSAyIDguNjQ2VjUuMzU0YTEgMSAwIDAgMSAuMjUtLjY2MUE1IDUgMCAwIDEgNiAzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvZz48L3N2Zz4="
+  asset iconCase = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjEuNSAzIDIxIDIwIj48cmVjdCB4PSIzLjUiIHk9IjciIHdpZHRoPSIxNyIgaGVpZ2h0PSIxMyIgcng9IjQuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMy41IDExLjVoMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTEgMTVoMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+
+  state lastLeft = null persist
+  state lastRight = null persist
+  state lastCase = null persist
+
+  on b first {
+    if value.left != null { lastLeft = value.left }
+    if value.right != null { lastRight = value.right }
+    if value.case != null { lastCase = value.case }
+  }
+
+  let leftB = b.left ?? lastLeft
+  let rightB = b.right ?? lastRight
+  let caseB = b.case ?? lastCase
+  let live = b.connected == true
+  let lvlL = leftB == null ? 0 : round(leftB.level)
+  let lvlR = rightB == null ? 0 : round(rightB.level)
+  let lvlC = caseB == null ? 0 : round(caseB.level)
+  let colL = leftB != null && leftB.charging && live ? green : (lvlL <= 20 ? red : accent)
+  let colR = rightB != null && rightB.charging && live ? green : (lvlR <= 20 ? red : accent)
+  let colC = caseB != null && caseB.charging && live ? green : (lvlC <= 20 ? red : accent)
+  let txtL = leftB != null && leftB.charging && live ? green : (leftB != null && lvlL <= 20 ? red : foreground)
+  let txtR = rightB != null && rightB.charging && live ? green : (rightB != null && lvlR <= 20 ? red : foreground)
+  let txtC = caseB != null && caseB.charging && live ? green : (caseB != null && lvlC <= 20 ? red : foreground)
+
+  onTap: {
+    if !b.granted { volume("request") } else { refresh() }
+  }
+
+  Column {
+    fill: true
+    align: center
+    justify: center
+    gap: 3
+    opacity: live ? 1 : 0.5
+    Row {
+      fill: width
+      align: center
+      gap: 0
+      Box { weight: 1; align: center; Image { src: budHL; width: 34; height: 22; fit: contain; tint: colL } }
+      Box { weight: 1; align: center; Image { src: iconCase; width: 36; height: 26; fit: contain; tint: colC } }
+      Box { weight: 1; align: center; Image { src: budHR; width: 34; height: 22; fit: contain; tint: colR } }
+    }
+    Row {
+      fill: width
+      align: center
+      gap: 0
+      Text { text: leftB == null ? "–" : "${lvlL}%"; weight: 1; align: center; fontSize: 16; fontWeight: 700; color: txtL; maxLines: 1 }
+      Text { text: caseB == null ? "–" : "${lvlC}%"; weight: 1; align: center; fontSize: 16; fontWeight: 700; color: txtC; maxLines: 1 }
+      Text { text: rightB == null ? "–" : "${lvlR}%"; weight: 1; align: center; fontSize: 16; fontWeight: 700; color: txtR; maxLines: 1 }
+    }
+  }
+}

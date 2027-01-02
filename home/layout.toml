@@ -1,0 +1,44 @@
+# Home's pages, left to right: a face, or tiles on a grid of `columns` columns (home.columns in
+# ../style/style.toml sets the grid). Moving things on the phone rewrites this file, and home
+# follows edits to it. A tile is { widget = "file.owl" }, { app = "…" } or { folder = "name", apps = [...] },
+# at x, y (cells from the top left) and w, h wide and tall; without x and y it takes the first free spot.
+# A widget file left out stays where it is, and a new one goes by its own page:, order: and size:;
+# an app left out comes off home. An app is a package, "pkg/activity" (with "@profile" for a work
+# profile's), "linux:<desktop id>", "owl:<file>" or "launcher:store", the app store.
+# A foldable's cover screen has pages of its own under [cover], as [[cover.page]]; without them it
+# starts from the pages above. With home.unfolded-layout, a Fold's inner screen has its own under
+# [unfolded] (its columns home.unfolded-columns), starting from the pages above side by side.
+# What couldn't be read is in errors.txt next to this file.
+version = 1
+columns = 6
+
+[[page]]
+tiles = [
+  { widget = "month-calendar.owl", x = 0, y = 0, w = 3, h = 3 },
+  { widget = "yandex-weather.owl", x = 3, y = 0, w = 3, h = 4 },
+  { widget = "bluetooth-battery.owl", x = 0, y = 3, w = 3, h = 1 },
+  { app = "ak.alizandro.smartaudiobookplayer", x = 0, y = 7 },
+  { app = "me.zhanghai.android.files", x = 5, y = 7 },
+  { folder = "AI", x = 0, y = 8, apps = ["com.openai.chatgpt", "com.t3tools.t3code", "dev.happier.app/.MainActivityDefault", "com.deepseek.chat", "com.moonshot.kimichat", "linux:agent-codex"] },
+  { app = "com.zhfahim.anchor", x = 1, y = 8 },
+  { app = "com.orgp.spbpodorozhnik/com.orgp.podorozhnik.MainActivity@11", x = 2, y = 8 },
+  { app = "ru.nspk.mirpay/.olcDxABqhyieE@11", x = 3, y = 8 },
+  { app = "app.alextran.immich", x = 4, y = 8 },
+  { app = "app.morphe.android.youtube", x = 5, y = 8 },
+  { app = "com.coolappstore.everdialer.by.svhp/.MainActivityDefaultIcon", x = 0, y = 9 },
+  { app = "com.android.messaging", x = 1, y = 9 },
+  { app = "eu.faircode.email", x = 2, y = 9 },
+  { app = "com.nextcloud.talk2", x = 3, y = 9 },
+  { app = "org.mozilla.firefox", x = 4, y = 9 },
+  { app = "org.telegram.messenger", x = 5, y = 9 },
+]
+
+[[page]]
+tiles = [
+  { widget = "market-cbarland-codex-quota-compact.owl", x = 0, y = 0, w = 3, h = 2 },
+  { widget = "20-fetch.owl", x = 3, y = 0, w = 3, h = 3 },
+  { widget = "t3-autostart.owl", x = 0, y = 2, w = 3, h = 1 },
+  { widget = "market-reymarch995-now-playing.owl", x = 0, y = 3, w = 6, h = 2 },
+  { widget = "45-terminal.owl", x = 0, y = 5, w = 6, h = 5 },
+]
+# sync h1

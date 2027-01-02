@@ -1,0 +1,33 @@
+# The launcher's style. The Style menu writes it too; settings left out have
+# their default, and defaults.toml next to this file lists them all.
+# Changes show on the phone within a second; errors.txt says what was ignored.
+
+version = 1
+theme = "tokyo-night"
+wallpaper = "market-wallpaper-simonschubert-paper-dunes.owl"
+lock-wallpaper = "market-wallpaper-simonschubert-paper-dunes.owl"
+
+[home]
+app-tiles = false
+empty-page-left = false
+empty-page-right = false
+cover-screen = false
+
+[widgets]
+border-width = 1
+
+[screens]
+gaps-out = 4
+border-width = 1
+
+[keybar]
+border-width = 1
+
+[corners]
+scale = 0.5
+
+[drawer]
+hide-private-apps = false
+
+[gestures]
+swipe-down = "controls.owl"

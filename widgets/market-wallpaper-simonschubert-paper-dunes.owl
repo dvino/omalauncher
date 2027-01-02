@@ -1,0 +1,137 @@
+wallpaper "paper dunes" {
+  // Dunes cut from sheets of paper, each throwing a soft shadow on the one behind it. The sun crosses the sky with the
+  // time of day, and the moon takes over at night. The dunes drift for a few seconds when the screen comes on and a
+  // moment every minute, then rest without drawing. With battery saver on they hold still.
+  meta { owl: 32; description: "Dunes of cut paper under a sun that follows the time of day, drifting for a moment, then resting"; version: "1.0.1"; license: "MIT"; category: "world" }
+
+  source modes = android.modes
+  source now = clock every 1s
+
+  background: background
+  fps: modes.saver || wake <= 0 ? 0 : 15
+
+  // seconds of motion left; the last three slow down to a stop
+  state wake = 12
+  state seen = 0
+  state pace = 0
+  state drift = 4
+  state hour = 10
+  on now first {
+    // a clock that skipped some seconds means the screen was off, or something covered the wallpaper
+    if now - seen > 3 { wake = 12 }
+    if floor(now / 60) != floor(seen / 60) {
+      wake = max(wake, 6)
+      hour = num(fmtTime(now, "H"), 12) + num(fmtTime(now, "m"), 0) / 60
+    }
+    seen = now
+  }
+  every frame {
+    let step = min(dt, 0.1)
+    wake = max(0, wake - step)
+    pace = pace + ((wake > 3 ? 1 : 0) - pace) * min(1, step * 1.4)
+    drift = drift + step * pace
+  }
+
+  let sunUp = clamp(min(hour - 5.5, 20.5 - hour) / 1.5, 0, 1)
+  let along = hour > 5.5 && hour < 20.5 ? (hour - 5.5) / 15 : ((hour + 3.5) % 24) / 9
+  let dusk = clamp(1 - min(abs(hour - 6.5), abs(hour - 19.5)) / 2, 0, 1)
+
+  Shader {
+    fill: true
+    fallback: background
+    uniforms: { base: background, a: accent, b: orange, c: magenta, drift: drift, along: along, day: sunUp, dusk: dusk }
+    code: """
+      uniform half4 base;
+      uniform half4 a;
+      uniform half4 b;
+      uniform half4 c;
+      uniform float drift;
+      uniform float along;
+      uniform float day;
+      uniform float dusk;
+
+      const int SHEETS = 6;
+
+      float gray(float3 v) { return dot(v, float3(0.3, 0.59, 0.11)); }
+
+      float grain(float2 p) {
+        float3 q = fract(float3(p.x, p.y, p.x) * 0.1031);
+        q += dot(q, q.yzx + 33.33);
+        return fract((q.x + q.y) * q.z);
+      }
+
+      // how far down a sheet's edge is, in screen heights
+      float edge(float x, float n) {
+        float s = x * (1.25 + 0.16 * n) + n * 2.37 + drift * (0.006 + 0.0045 * n);
+        float turn = sin(s * 2.1);
+        // a dune rises slowly and falls off fast
+        float wave = turn * 0.55 + sin(s * 3.7 + n * 1.9) * 0.28 + 0.22 * sin(s * 2.1 + 0.9 * turn);
+        return 0.50 + 0.083 * n + wave * (0.040 + 0.004 * n);
+      }
+
+      half4 main(float2 p) {
+        float2 uv = p / size;
+        float tall = size.y / size.x;
+        float2 q = float2(uv.x, uv.y * tall);
+        float pale = smoothstep(0.35, 0.65, gray(base.rgb));
+
+        float3 warm = mix(b.rgb, c.rgb, 0.35);
+        float3 hue = mix(a.rgb, warm, 0.55 * dusk);
+        float3 ground = mix(base.rgb * 0.80, base.rgb, pale);
+        float3 sky = mix(ground, hue, mix(0.10 + 0.10 * day, 0.13, pale));
+        sky = mix(sky, mix(ground, warm, 0.5), smoothstep(0.15, 0.58, uv.y) * (0.18 + 0.55 * dusk));
+        float3 col = sky;
+
+        // The sheets, from near to far: the first one that covers a pixel hides all behind it, so the rest are left out.
+        // `open` is how much of what's behind still shows through, less the shadows on it.
+        float3 far = mix(sky, hue, 0.30);
+        float3 near = mix(mix(hue * 0.17, ground * 0.55, 0.45), hue * 0.62, pale);
+        float3 paper = float3(0.0);
+        float open = 1.0;
+        float covered = 0.0;
+        if (uv.y > 0.38) {
+          float texture = grain(floor(p * 0.5)) - 0.5;
+          for (int i = SHEETS - 1; i >= 0; i--) {
+            float n = float(i);
+            float d = (uv.y - edge(uv.x, n)) * tall;
+            if (d < -0.16) continue;
+            float cover = smoothstep(-0.0012, 0.0012, d);
+            if (cover > 0.0) {
+              float3 sheet = mix(far, near, pow(n / float(SHEETS - 1), 0.85));
+              // lit from the sky at its top, and a thin bright cut along the edge
+              sheet *= 1.0 + 0.13 * exp(-max(d, 0.0) * 7.0);
+              sheet += (0.05 + 0.05 * day) * exp(-abs(d - 0.003) * 420.0);
+              sheet *= 1.0 + texture * 0.035;
+              paper += sheet * cover * open;
+              if (cover >= 1.0) {
+                covered = 1.0;
+                break;
+              }
+              open *= 1.0 - cover;
+            }
+            // its shadow on whatever is behind
+            open *= 1.0 - (0.34 - 0.12 * pale) * exp(min(d, 0.0) * 26.0);
+          }
+        }
+        if (covered < 0.5) {
+          // the sun or the moon, a disc with two wider rings of paper behind it
+          float2 at = float2(0.27 + 0.46 * along, (0.435 - 0.11 * sin(along * 3.14159)) * tall);
+          float away = length(q - at);
+          float3 disc = mix(mix(hue, float3(1.0), 0.72), mix(b.rgb, float3(1.0, 0.93, 0.78), 0.38 * (1.0 - dusk)), day);
+          for (int i = 0; i < 3; i++) {
+            float n = float(i);
+            float r = 0.235 - 0.062 * n;
+            float gap = away - r;
+            col *= 1.0 - 0.13 * exp(-max(gap, 0.0) * 55.0) * step(0.0, gap);
+            float3 ring = mix(sky, disc, n > 1.5 ? 1.0 : 0.13 + 0.13 * n);
+            col = mix(col, ring, smoothstep(0.0018, -0.0018, gap));
+          }
+          paper += col * open;
+        }
+        col = paper;
+        col += (grain(p) - 0.5) / 160.0;
+        return half4(clamp(col, 0.0, 1.0), 1.0);
+      }
+    """
+  }
+}

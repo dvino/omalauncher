@@ -1,0 +1,27 @@
+widget "T3 Server" {
+  page: 1
+  size: 3x1
+  minSize: 2x1
+  meta { description: "Keeps the local T3 Code server running; tap to start/stop"; owl: 4 }
+
+  source status = cmd("/usr/local/bin/t3-ensure.sh") every 30s timeout 30s
+  state busy = false
+  let running = status == "running" && !busy
+
+  on status { busy = false }
+
+  onTap: { busy = true; run("/usr/local/bin/t3-ensure.sh toggle") }
+
+  Row {
+    fill: true
+    align: center
+    justify: center
+    gap: 8
+    Text {
+      text: busy ? "● T3 …" : (running ? "● T3 запущен" : (status == "stopped" ? "○ T3 остановлен" : "● T3 …"))
+      style: label
+      color: running ? "#4ade80" : (status == "stopped" && !busy ? muted : "#facc15")
+      maxLines: 1
+    }
+  }
+}
