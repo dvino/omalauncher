@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
@@ -60,6 +61,10 @@ import dev.omalauncher.apps.AndroidApp
 import dev.omalauncher.apps.AndroidShortcut
 import dev.omalauncher.apps.ShortcutMenu
 import dev.omalauncher.Runtime
+import dev.omalauncher.linux.LinuxApp
+import dev.omalauncher.widgets.lang.STORE_APP
+import dev.omalauncher.widgets.WidgetSpec
+import dev.omalauncher.widgets.runtime.NotificationDots
 import dev.omalauncher.ui.ClearTextButton
 import dev.omalauncher.ui.EdgeGap
 import dev.omalauncher.ui.HomeGap
@@ -69,6 +74,7 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.UpdateDot
+import dev.omalauncher.linux.AppRemoval
 import dev.omalauncher.ui.leavesUpDown
 
 internal sealed interface AppHit {

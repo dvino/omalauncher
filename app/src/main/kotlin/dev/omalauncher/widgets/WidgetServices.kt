@@ -80,6 +80,7 @@ import dev.omalauncher.apps.open
 import dev.omalauncher.apps.recentApps
 import dev.omalauncher.widgets.runtime.battery
 import dev.omalauncher.widgets.runtime.AirPods
+import dev.omalauncher.widgets.runtime.EarbudsBattery
 import dev.omalauncher.widgets.runtime.Acceleration
 import dev.omalauncher.widgets.runtime.Alarm
 import dev.omalauncher.widgets.runtime.Compass
